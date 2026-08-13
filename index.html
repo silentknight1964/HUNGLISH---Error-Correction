@@ -1,0 +1,3613 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hibajavító — Angol gyakorló</title>
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root{
+  --paper:        #f7f1e3;
+  --paper-edge:   #ebe2c9;
+  --paper-deep:   #ede3c8;
+  --card:         #ffffff;
+  --ink:          #1a1410;
+  --ink-soft:     #4a3c30;
+  --ink-faint:    #8c7d6b;
+  --rule:         #c9b896;
+
+  --scissors:     #c92e2a;
+  --scissors-hi:  #e63946;
+  --scissors-bg:  #fbe6e5;
+
+  --correct:      #4a7c4a;
+  --correct-bg:   #e3eedb;
+  --gold:         #c98a23;
+  --gold-bg:      #f8ecc8;
+  --teal:         #2b5566;
+  --glow-top:     #fff8e7;
+  --glow-bottom:  #f0e6cc;
+
+  --serif: 'Iowan Old Style','Palatino Linotype','Palatino','URW Palladio L','Georgia',serif;
+  --sans:  ui-sans-serif,-apple-system,'Segoe UI','Helvetica Neue','Helvetica',sans-serif;
+  --mono:  ui-monospace,'SFMono-Regular','Menlo','Consolas',monospace;
+
+  --shadow-card: 0 1px 0 var(--paper-edge), 0 18px 40px -22px rgba(40,28,16,.35);
+  --shadow-soft: 0 2px 8px -2px rgba(40,28,16,.18);
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 14px;
+}
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+ul{list-style:none;margin:0;padding:0}
+
+/* ===== BASE ===== */
+html{
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body{
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, var(--glow-top) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, var(--glow-bottom) 0%, transparent 50%),
+    var(--paper);
+  position: relative;
+  overflow-x: hidden;
+}
+body::before{
+  /* paper grain */
+  content:"";
+  position: fixed; inset:0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.045 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 0;
+}
+.shell{
+  position: relative;
+  z-index: 1;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  min-height: 100vh;
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1,h2,h3,h4{
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  margin: 0;
+}
+h1{font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05}
+h2{font-size: clamp(1.4rem, 2.5vw, 1.9rem); line-height: 1.15}
+h3{font-size: 1.15rem; line-height: 1.25}
+.eyebrow{
+  font-family: var(--sans);
+  font-size: .75rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--scissors);
+  font-weight: 700;
+}
+.hu{ font-style: italic; color: var(--ink-soft) }
+em.hu{ font-style: italic }
+.muted{ color: var(--ink-faint) }
+.serif-drill{ font-family: var(--serif); font-size: 1.45rem; line-height: 1.45; color: var(--ink) }
+
+/* ===== APP HEADER ===== */
+.masthead{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 36px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand{
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--serif);
+}
+.brand .scis{
+  width: 36px; height: 36px;
+  color: var(--scissors);
+  flex-shrink: 0;
+}
+.brand-text{ display: flex; flex-direction: column; }
+.brand-text .title{
+  font-size: 1.35rem; font-weight: 700; line-height: 1;
+  letter-spacing: -.01em;
+}
+.brand-text .sub{
+  font-size: .75rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-faint); margin-top: 4px; font-family: var(--sans);
+}
+.masthead-meta{
+  font-size: .82rem;
+  color: var(--ink-faint);
+  text-align: right;
+  font-family: var(--sans);
+}
+.masthead-meta b{ color: var(--ink-soft); font-weight: 600 }
+
+/* ===== BUTTONS ===== */
+.btn{
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--r-md);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: .95rem;
+  letter-spacing: .01em;
+  border: 1.5px solid transparent;
+  transition: transform .12s ease, box-shadow .12s ease, background .15s ease, color .15s ease;
+  white-space: nowrap;
+}
+.btn:active{ transform: translateY(1px) }
+.btn-primary{
+  background: var(--ink); color: var(--paper);
+  box-shadow: 0 1px 0 #000, 0 8px 16px -6px rgba(20,12,8,.55);
+}
+.btn-primary:hover{ background: #000 }
+.btn-ghost{
+  border-color: var(--ink); color: var(--ink); background: transparent;
+}
+.btn-ghost:hover{ background: var(--ink); color: var(--paper) }
+.btn-quiet{
+  color: var(--ink-soft);
+  padding: 8px 14px;
+  font-weight: 500;
+}
+.btn-quiet:hover{ color: var(--ink); text-decoration: underline; text-underline-offset: 4px }
+.btn-danger{
+  color: var(--scissors); border-color: var(--scissors);
+}
+.btn-danger:hover{ background: var(--scissors); color: var(--paper) }
+.btn-big{ padding: 18px 28px; font-size: 1.05rem }
+.btn-reveal{
+  background: var(--gold-bg); color: var(--gold); border-color: var(--gold);
+  font-weight: 700; letter-spacing: .04em;
+}
+.btn-reveal:hover{ background: var(--gold); color: white }
+
+/* ===== HOME / WELCOME ===== */
+.hero{
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: end;
+  margin: 24px 0 56px;
+}
+.hero-title{
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  line-height: .98;
+  letter-spacing: -.02em;
+}
+.hero-title em{
+  font-style: italic;
+  color: var(--scissors);
+  position: relative;
+}
+.hero-title em::after{
+  content:"";
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 6px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'><path d='M0 4 Q 20 -1 40 3 T 80 3 T 100 2' stroke='%23c92e2a' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>") repeat-x;
+  background-size: 100px 6px;
+  opacity: .9;
+}
+.hero-tag{
+  font-family: var(--serif);
+  font-size: 1.18rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin-top: 18px;
+  max-width: 36ch;
+}
+.hero-aside{
+  font-family: var(--sans);
+  font-size: .85rem;
+  color: var(--ink-soft);
+  text-align: right;
+  border-left: 1px solid var(--rule);
+  padding-left: 24px;
+}
+.hero-aside b{ color: var(--ink); font-weight: 700 }
+.hero-aside .big{
+  font-family: var(--serif);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: block;
+  line-height: 1;
+}
+@media (max-width: 720px){
+  .hero{ grid-template-columns: 1fr; gap: 24px; }
+  .hero-aside{ border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 16px; text-align: left; }
+}
+
+/* mode cards */
+.mode-grid{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  margin-top: 8px;
+}
+@media (max-width: 720px){ .mode-grid{ grid-template-columns: 1fr } }
+.mode-card{
+  background: var(--card, white);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--r-lg);
+  padding: 26px 24px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.mode-card:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -16px rgba(40,28,16,.45);
+  border-color: var(--ink);
+}
+.mode-card .num{
+  font-family: var(--serif);
+  font-size: 4.2rem;
+  font-weight: 700;
+  position: absolute;
+  right: 18px; top: 4px;
+  color: var(--paper-deep);
+  line-height: 1;
+  user-select: none;
+}
+.mode-card h3{ position: relative; z-index: 1 }
+.mode-card p{
+  font-size: .92rem;
+  color: var(--ink-soft);
+  margin: 8px 0 0;
+  position: relative; z-index: 1;
+}
+.mode-card .arrow{
+  display: inline-block;
+  margin-top: 18px;
+  font-weight: 700;
+  color: var(--scissors);
+  font-family: var(--sans);
+  font-size: .9rem;
+  letter-spacing: .04em;
+}
+
+/* utility row */
+.util-row{
+  display: flex; gap: 12px; flex-wrap: wrap;
+  margin-top: 32px; padding-top: 22px;
+  border-top: 1px dashed var(--rule);
+}
+.util-row .label{
+  font-size: .8rem; color: var(--ink-faint);
+  letter-spacing: .12em; text-transform: uppercase;
+  align-self: center; margin-right: 8px;
+}
+
+/* ===== SETUP SCREEN ===== */
+.setup{
+  display: grid; gap: 32px;
+}
+.setup-block{
+  background: var(--card, white);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-soft);
+}
+.setup-block h3{
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.setup-block h3 .badge{
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--serif); font-weight: 700; font-size: .9rem;
+}
+.text-input{
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  font-family: var(--serif); font-size: 1.05rem;
+  outline: none;
+  transition: border-color .15s;
+}
+.text-input:focus{ border-color: var(--ink) }
+.chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.chip{
+  padding: 8px 14px;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: .9rem;
+  cursor: pointer;
+  transition: all .12s;
+  font-family: var(--sans);
+}
+.chip:hover{ border-color: var(--ink-soft) }
+.chip.on{
+  background: var(--ink); color: var(--paper); border-color: var(--ink);
+}
+.chip.on .chip-meta{ color: var(--paper-edge) }
+.chip-meta{ font-size: .78rem; color: var(--ink-faint); margin-left: 6px }
+
+/* question count slider */
+.qcount-wrap{
+  display: grid;
+  gap: 12px;
+}
+.qcount-readout{
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--serif);
+}
+.qcount-readout .num{
+  font-size: 2.35rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--scissors);
+}
+.qcount-readout .label{
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+.qcount-slider-row{
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.qcount-slider-row .minmax{
+  font-family: var(--sans);
+  font-size: .8rem;
+  color: var(--ink-faint);
+  font-weight: 700;
+}
+.qcount-slider{
+  width: 100%;
+  accent-color: var(--scissors);
+  cursor: pointer;
+}
+.qcount-help{
+  font-size: .86rem;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+/* exercise type cards */
+.ex-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ex-card{
+  border: 1.5px solid var(--paper-edge);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  background: var(--paper);
+  transition: all .12s;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.ex-card:hover{ border-color: var(--ink-soft) }
+.ex-card.on{
+  background: var(--scissors-bg);
+  border-color: var(--scissors);
+}
+.ex-card .name{ font-weight: 700; font-family: var(--serif); font-size: 1.05rem }
+.ex-card .desc{ font-size: .82rem; color: var(--ink-soft) }
+
+/* team builder */
+.teams-list{ display: flex; flex-direction: column; gap: 10px; }
+.team-row{
+  display: flex; gap: 10px; align-items: center;
+}
+.team-row .swatch{
+  width: 14px; height: 14px; border-radius: 50%;
+  flex-shrink: 0; border: 1.5px solid var(--ink);
+}
+.team-row .text-input{ flex: 1 }
+.team-row button{
+  color: var(--ink-faint);
+  padding: 6px;
+  font-size: 1.2rem;
+}
+.team-row button:hover{ color: var(--scissors) }
+
+/* ===== GAME SCREEN ===== */
+.game-bar{
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.progress{
+  flex: 1;
+  height: 8px;
+  background: var(--paper-deep);
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 120px;
+  max-width: 320px;
+}
+.progress-fill{
+  height: 100%;
+  background: linear-gradient(90deg, var(--scissors-hi), var(--scissors));
+  transition: width .35s cubic-bezier(.4,.0,.2,1);
+}
+.stat-cluster{ display: flex; gap: 16px; align-items: center; font-family: var(--sans); }
+.stat{
+  display: flex; flex-direction: column; align-items: flex-end;
+  font-size: .75rem; color: var(--ink-faint); letter-spacing: .1em; text-transform: uppercase;
+}
+.stat b{
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* team scoreboard */
+.team-scoreboard{
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.team-tile{
+  flex: 1; min-width: 140px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--card, white);
+  border: 1.5px solid var(--paper-edge);
+  display: flex; align-items: center; gap: 10px;
+  transition: all .25s ease;
+}
+.team-tile.active{
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--gold-bg), 0 8px 18px -10px rgba(40,28,16,.4);
+  transform: translateY(-2px);
+}
+.team-tile .swatch{
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+}
+.team-tile .tname{
+  font-family: var(--serif); font-weight: 700; font-size: 1.02rem;
+  flex: 1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.team-tile .tscore{
+  font-family: var(--serif); font-weight: 700; font-size: 1.4rem;
+  color: var(--ink);
+}
+.now-playing{
+  text-align: center;
+  font-family: var(--serif); font-style: italic;
+  color: var(--ink-soft);
+  margin: -8px 0 16px;
+}
+.now-playing b{ color: var(--scissors); font-style: normal; font-weight: 700 }
+
+/* question card */
+.qcard{
+  background: var(--card, white);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--r-lg);
+  padding: 36px 36px 28px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  animation: cardIn .3s ease-out;
+}
+@keyframes cardIn{
+  from{ opacity: 0; transform: translateY(8px) }
+  to{ opacity: 1; transform: translateY(0) }
+}
+.qcard.flash-ok{ animation: flashOk .55s ease-out }
+.qcard.flash-no{ animation: shake .4s ease-out }
+@keyframes flashOk{
+  0%{ background: var(--card, white) }
+  30%{ background: var(--correct-bg) }
+  100%{ background: var(--card, white) }
+}
+@keyframes shake{
+  0%,100%{ transform: translateX(0) }
+  20%{ transform: translateX(-7px) }
+  40%{ transform: translateX(7px) }
+  60%{ transform: translateX(-4px) }
+  80%{ transform: translateX(4px) }
+}
+.qcard .topic{
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--sans);
+  font-size: .82rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 18px;
+}
+.qcard .topic .dot{
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--scissors);
+}
+.qcard .ex-prompt{
+  font-size: .85rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-faint); font-family: var(--sans);
+  margin-bottom: 12px;
+}
+.sentence{
+  font-family: var(--serif);
+  font-size: 1.65rem;
+  line-height: 1.5;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  margin: 8px 0 8px;
+}
+.gap{
+  display: inline-block;
+  min-width: 80px;
+  padding: 0 6px;
+  margin: 0 2px;
+  border-bottom: 2.5px dashed var(--scissors);
+  text-align: center;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.gap.suffix{
+  min-width: 28px;
+  padding: 0 2px;
+  margin: 0;
+  border-bottom-width: 2px;
+}
+.gap.filled{
+  color: var(--ink);
+  font-style: normal;
+  border-bottom-color: var(--correct);
+}
+.sentence-hu{
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  margin-top: 6px;
+}
+
+/* fill-gap input */
+.answer-area{
+  margin-top: 26px;
+  display: flex; gap: 10px;
+  flex-wrap: wrap;
+}
+.gap-input{
+  flex: 1; min-width: 200px;
+  padding: 14px 18px;
+  border: 2px solid var(--ink);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  outline: none;
+}
+.gap-input:focus{ box-shadow: 0 0 0 4px var(--gold-bg) }
+
+/* multiple choice */
+.choices{
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (max-width: 540px){ .choices{ grid-template-columns: 1fr } }
+.choice{
+  padding: 16px 18px;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s ease;
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+}
+.choice .key{
+  font-family: var(--sans);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+  padding: 3px 7px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.choice:hover{
+  border-color: var(--ink);
+  background: var(--card, white);
+}
+.choice.picked{ border-color: var(--ink); background: var(--card, white) }
+.choice.right{
+  background: var(--correct-bg);
+  border-color: var(--correct);
+  color: var(--correct);
+}
+.choice.right .key{ background: var(--correct); color: white }
+.choice.wrong{
+  background: var(--scissors-bg);
+  border-color: var(--scissors);
+  color: var(--scissors);
+  text-decoration: line-through;
+}
+.choice.wrong .key{ background: var(--scissors); color: white }
+.choice:disabled, .choice.disabled{ cursor: default }
+.choice.empty{ font-style: italic; color: var(--ink-faint) }
+.choice.empty::before{ content: "—  "; }
+
+/* reveal panel */
+.reveal{
+  margin-top: 24px;
+  border-top: 1px dashed var(--rule);
+  padding-top: 20px;
+  animation: revealIn .3s ease-out;
+}
+@keyframes revealIn{
+  from{ opacity: 0; transform: translateY(-6px) }
+  to{ opacity: 1; transform: translateY(0) }
+}
+.reveal .label{
+  font-family: var(--sans);
+  font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--gold); font-weight: 700;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.reveal .label::before{
+  content: ""; display: inline-block;
+  width: 18px; height: 1.5px; background: var(--gold);
+}
+.reveal .rule{
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.reveal .rule-hu{
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: .98rem;
+}
+.reveal .pattern{
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 12px;
+  font-family: var(--mono);
+  font-size: .95rem;
+  background: var(--paper-deep);
+  color: var(--ink);
+  border-radius: 4px;
+}
+.reveal .warning{
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: var(--scissors-bg);
+  border-left: 3px solid var(--scissors);
+  border-radius: 4px;
+  font-size: .94rem;
+}
+.reveal .note{
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+}
+.reveal .note-label{
+  font-family: var(--sans);
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+
+/* action row inside qcard */
+.q-actions{
+  display: flex; gap: 10px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.q-actions .spacer{ flex: 1 }
+.feedback-tag{
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-family: var(--sans);
+  font-size: .9rem;
+}
+.feedback-tag.ok{ background: var(--correct-bg); color: var(--correct) }
+.feedback-tag.no{ background: var(--scissors-bg); color: var(--scissors) }
+.feedback-tag svg{ width: 16px; height: 16px }
+
+/* ===== RESULTS ===== */
+.results-hero{
+  text-align: center;
+  padding: 40px 20px 24px;
+}
+.results-hero .score-big{
+  font-family: var(--serif);
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  display: inline-block;
+}
+.results-hero .score-of{
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+.results-meta{
+  display: flex; justify-content: center; gap: 40px;
+  margin-top: 16px; flex-wrap: wrap;
+}
+.results-meta .stat b{ font-size: 1.6rem }
+.results-podium{
+  margin: 32px 0;
+  display: flex; gap: 12px; align-items: end;
+  justify-content: center; flex-wrap: wrap;
+}
+.podium-tile{
+  background: var(--card, white);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--r-md);
+  padding: 16px 20px;
+  text-align: center;
+  min-width: 140px;
+  position: relative;
+}
+.podium-tile .rank{
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
+.podium-tile.first{
+  border-color: var(--gold);
+  background: var(--gold-bg);
+  transform: translateY(-12px);
+  padding-bottom: 28px;
+}
+.podium-tile.first .rank{ color: var(--gold) }
+.podium-tile .tname{ font-family: var(--serif); font-weight: 700; font-size: 1.05rem }
+.podium-tile .tscore{ font-family: var(--serif); font-weight: 700; font-size: 2.4rem; color: var(--ink) }
+
+.mistake-journal{
+  margin-top: 32px;
+  background: var(--card, white);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--r-lg);
+  padding: 24px;
+}
+.mistake-journal h3{ margin-bottom: 14px }
+.mistake-item{
+  padding: 12px 0;
+  border-top: 1px dashed var(--rule);
+  display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; align-items: baseline;
+}
+.mistake-item:first-of-type{ border-top: 0; padding-top: 0 }
+.mistake-item .topic{
+  font-family: var(--sans);
+  font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--scissors); font-weight: 700;
+  grid-column: 1 / 3;
+  margin-bottom: 2px;
+}
+.mistake-item .sent{
+  font-family: var(--serif); font-size: 1.05rem;
+}
+.mistake-item .gap-show{
+  background: var(--scissors-bg); color: var(--scissors);
+  padding: 1px 6px; border-radius: 3px; font-weight: 700;
+}
+
+/* ===== MODAL ===== */
+.modal-bg{
+  position: fixed; inset:0;
+  background: rgba(20,12,8,.45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  z-index: 100;
+  animation: fadein .15s ease-out;
+}
+@keyframes fadein{ from{opacity:0} to{opacity:1} }
+.modal{
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  max-width: 540px; width: 100%;
+  padding: 28px;
+  box-shadow: 0 24px 60px -10px rgba(20,12,8,.5);
+  max-height: 86vh; overflow: auto;
+}
+.modal h2{ margin-bottom: 8px }
+.modal p{ color: var(--ink-soft); font-family: var(--sans); }
+.modal-actions{ display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+
+.drop-area{
+  margin-top: 18px;
+  padding: 30px 20px;
+  border: 2px dashed var(--ink-faint);
+  border-radius: var(--r-md);
+  text-align: center;
+  font-family: var(--sans); font-size: .92rem; color: var(--ink-soft);
+  background: rgba(0,0,0,.02);
+  cursor: pointer;
+  transition: all .15s;
+}
+.drop-area.hover{ border-color: var(--scissors); background: var(--scissors-bg); color: var(--scissors) }
+.drop-area b{ color: var(--ink); font-weight: 700 }
+
+.pack-list{ margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.pack-row{
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--r-md);
+  background: var(--card, white);
+}
+.pack-row .pname{ flex: 1; font-family: var(--serif); font-weight: 700 }
+.pack-row .pcount{ font-size: .85rem; color: var(--ink-faint) }
+.pack-row .pdel{ color: var(--ink-faint) }
+.pack-row .pdel:hover{ color: var(--scissors) }
+
+
+
+/* colour scheme picker */
+.theme-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.theme-card{
+  border: 1.5px solid var(--paper-edge);
+  border-radius: var(--r-md);
+  background: var(--card, white);
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.theme-card:hover{
+  transform: translateY(-1px);
+  border-color: var(--ink-soft);
+  box-shadow: var(--shadow-soft);
+}
+.theme-card.on{
+  border-color: var(--scissors);
+  box-shadow: 0 0 0 3px var(--scissors-bg), var(--shadow-soft);
+}
+.theme-card .theme-name{
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+.theme-card .theme-desc{
+  font-size: .82rem;
+  color: var(--ink-soft);
+  margin-top: 3px;
+}
+.theme-swatches{
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.theme-swatch{
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,.16);
+}
+
+/* toast */
+.toast{
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--paper);
+  padding: 12px 20px; border-radius: var(--r-md);
+  font-family: var(--sans); font-size: .92rem;
+  box-shadow: 0 12px 30px -8px rgba(20,12,8,.5);
+  z-index: 200;
+  animation: toastin .25s ease-out;
+}
+@keyframes toastin{ from{opacity:0; transform: translate(-50%, 10px) } to{opacity:1; transform: translate(-50%, 0) } }
+
+/* sound toggle pin */
+.audio-toggle{
+  position: fixed; top: 20px; right: 24px;
+  background: var(--card, white);
+  border: 1px solid var(--paper-edge);
+  border-radius: 50%;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-soft);
+  z-index: 50;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+.audio-toggle:hover{ color: var(--ink) }
+
+/* ===== UTILITIES ===== */
+.hidden{ display: none !important }
+.row{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.mt-1{ margin-top: 8px } .mt-2{ margin-top: 16px } .mt-3{ margin-top: 24px } .mt-4{ margin-top: 32px }
+.text-c{ text-align: center }
+</style>
+</head>
+<body>
+
+<!-- audio toggle -->
+<button class="audio-toggle" id="audioToggle" title="Sound on/off">
+  <svg id="audioIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/>
+  </svg>
+  <svg id="audioIconOff" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+  </svg>
+</button>
+
+<div class="shell">
+  <header class="masthead">
+    <div class="brand">
+      <!-- scissors icon -->
+      <svg class="scis" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="7" cy="9" r="3.5"/>
+        <circle cx="7" cy="23" r="3.5"/>
+        <line x1="9.5" y1="11" x2="28" y2="22"/>
+        <line x1="9.5" y1="21" x2="28" y2="10"/>
+      </svg>
+      <div class="brand-text">
+        <span class="title">Hibajavító</span>
+        <span class="sub">English Trainer · Solo &amp; Team</span>
+      </div>
+    </div>
+    <div class="masthead-meta" id="mastheadMeta"></div>
+  </header>
+
+  <main id="app"></main>
+</div>
+
+<!-- modals mount -->
+<div id="modalMount"></div>
+<div id="toastMount"></div>
+
+<script>
+/* =========================================================================
+ *  HIBAJAVÍTÓ — Angol gyakorló (prototype)
+ *  Single-file offline app.
+ * ========================================================================= */
+
+/* ---------- NO EMBEDDED DEFAULT PACK ----------
+ * Built-in questions removed. The app now relies on uploaded JSON packs.
+ */
+const DEFAULT_PACK = null;
+
+/* ---------- COMMON PREPOSITIONS / DISTRACTORS ---------- */
+const COMMON_PREPS  = ['in','on','at','for','to','with','of','from','by','about','as','into','down','up','over','off','out'];
+const COMMON_SUFFIX = ['', 's','es','ed','ing','en'];
+const ARTICLES_ETC  = ['the','a','an','of','to'];
+
+/* ---------- AUDIO ENGINE (Web Audio API, no files) ---------- */
+const Audio_ = (() => {
+  let ctx = null;
+  let muted = (localStorage.getItem('hj_audio') === 'off');
+  const getCtx = () => {
+    if (ctx) return ctx;
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ ctx = null; }
+    return ctx;
+  };
+  function tone(freq, dur, type='sine', vol=0.12){
+    if (muted) return;
+    const c = getCtx(); if (!c) return;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, c.currentTime);
+    o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    o.start(); o.stop(c.currentTime + dur + 0.02);
+  }
+  function chord(freqs, dur, type='sine', vol=0.08){
+    freqs.forEach(f => tone(f, dur, type, vol));
+  }
+  return {
+    correct: () => { tone(659.25,.09,'sine',.14); setTimeout(()=>tone(987.77,.14,'sine',.14), 80); },
+    wrong:   () => { tone(196,.20,'sawtooth',.10); },
+    click:   () => { tone(900,.03,'triangle',.06); },
+    reveal:  () => { tone(440,.08,'sine',.10); setTimeout(()=>tone(554.37,.10,'sine',.09), 60); },
+    finish:  () => {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f,i) => setTimeout(()=> tone(f,.18,'sine',.13), i*110));
+    },
+    turn:    () => { tone(440,.06,'triangle',.09); setTimeout(()=>tone(523.25,.08,'triangle',.09), 70); },
+    isMuted: () => muted,
+    setMuted: (m) => { muted = m; localStorage.setItem('hj_audio', m?'off':'on'); }
+  };
+})();
+
+/* ---------- STATE ---------- */
+const STATE = {
+  screen: 'home',                // 'home' | 'setupSolo' | 'setupTeam' | 'game' | 'results'
+  mode: null,                    // 'solo' | 'team'
+  packs: [],                     // [packObj, ...]
+  selectedPackIds: [],
+  materialRange: { kind: null, from: null, to: null, useAll: true }, // source-aware issue/point selector
+  exTypes: ['findcorrect'],   // only 'Find the correct ones' is enabled
+  numQuestions: 10,
+
+  // solo
+  player: { name: 'Student' },
+
+  // team
+  teams: [],                     // [{ id, name, color, score }]
+  currentTeamIdx: 0,
+
+  // game session
+  questions: [],
+  currentIdx: 0,
+  results: [],                   // [{ question, correct, given, revealed, timeMs }]
+  startTime: 0,
+  questionStart: 0,
+  timerElapsedMs: 0,
+  timerLastStarted: 0,
+  timerRunning: false,
+  timerInterval: null,
+  revealed: false,
+  answered: false,
+  pickedChoice: null,
+};
+
+/* color palette for teams */
+const TEAM_COLORS = ['#c92e2a','#2b5566','#4a7c4a','#c98a23','#7b4ea3','#1a1410'];
+
+/* ---------- LOCALSTORAGE PACKS ---------- */
+function loadStoredPacks(){
+  try {
+    const raw = localStorage.getItem('hj_packs');
+    const arr = raw ? JSON.parse(raw) : [];
+    return arr;
+  } catch(e){ return []; }
+}
+function saveStoredPacks(packs){
+  // No built-in pack: store all uploaded packs.
+  localStorage.setItem('hj_packs', JSON.stringify(packs));
+}
+function initPacks(){
+  const stored = loadStoredPacks();
+  STATE.packs = stored;
+  STATE.selectedPackIds = stored.length ? [stored[0].meta.packId] : [];
+}
+
+/* ---------- HELPERS ---------- */
+const $  = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = arr => { const a = [...arr]; for (let i=a.length-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const rangeRand = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const fmtMs = ms => {
+  const s = Math.floor(ms/1000);
+  const m = Math.floor(s/60), r = s%60;
+  return m ? `${m}:${String(r).padStart(2,'0')}` : `${r}s`;
+};
+const fmtMsLong = ms => {
+  const s = Math.floor(ms/1000);
+  const m = Math.floor(s/60), r = s%60;
+  return `${m} min ${r} s`;
+};
+
+/* ---------- COLOUR SCHEMES ---------- */
+const COLOR_SCHEMES = {
+  classic: {
+    name: 'Classic parchment',
+    desc: 'The original warm paper look.',
+    vars: {
+      '--paper':'#f7f1e3','--paper-edge':'#ebe2c9','--paper-deep':'#ede3c8','--card':'#ffffff',
+      '--ink':'#1a1410','--ink-soft':'#4a3c30','--ink-faint':'#8c7d6b','--rule':'#c9b896',
+      '--scissors':'#c92e2a','--scissors-hi':'#e63946','--scissors-bg':'#fbe6e5',
+      '--correct':'#4a7c4a','--correct-bg':'#e3eedb','--gold':'#c98a23','--gold-bg':'#f8ecc8','--teal':'#2b5566',
+      '--glow-top':'#fff8e7','--glow-bottom':'#f0e6cc'
+    }
+  },
+  inkCream: {
+    name: 'Ink & cream',
+    desc: 'Very high contrast, still paper-like.',
+    vars: {
+      '--paper':'#fff8df','--paper-edge':'#d8bd76','--paper-deep':'#efd78f','--card':'#fffdf2',
+      '--ink':'#0b0b0b','--ink-soft':'#282018','--ink-faint':'#5e5142','--rule':'#9b7a31',
+      '--scissors':'#b00020','--scissors-hi':'#e0002a','--scissors-bg':'#ffe0e6',
+      '--correct':'#006d2c','--correct-bg':'#d6f5df','--gold':'#8a5a00','--gold-bg':'#ffe9a8','--teal':'#004c6d',
+      '--glow-top':'#ffffff','--glow-bottom':'#efd47a'
+    }
+  },
+  cobalt: {
+    name: 'Cobalt focus',
+    desc: 'Strong blue with sharp red accents.',
+    vars: {
+      '--paper':'#eaf2ff','--paper-edge':'#8db3e8','--paper-deep':'#c9dcfb','--card':'#ffffff',
+      '--ink':'#07172f','--ink-soft':'#1d3763','--ink-faint':'#526c96','--rule':'#5b86c4',
+      '--scissors':'#c4001a','--scissors-hi':'#ff1236','--scissors-bg':'#ffdce3',
+      '--correct':'#007a3d','--correct-bg':'#d8f5e5','--gold':'#9b6400','--gold-bg':'#ffe5ad','--teal':'#005d7a',
+      '--glow-top':'#ffffff','--glow-bottom':'#b9d2ff'
+    }
+  },
+  iceBlue: {
+    name: 'Ice blue',
+    desc: 'Light blue, crisp and highly readable.',
+    vars: {
+      '--paper':'#f0f8ff','--paper-edge':'#8ebce6','--paper-deep':'#d5eaff','--card':'#ffffff',
+      '--ink':'#061a2f','--ink-soft':'#173b66','--ink-faint':'#55779f','--rule':'#5f94c7',
+      '--scissors':'#b80f2f','--scissors-hi':'#f01846','--scissors-bg':'#ffe1e8',
+      '--correct':'#006b45','--correct-bg':'#d6f5e8','--gold':'#9a6500','--gold-bg':'#ffe8b0','--teal':'#006d8f',
+      '--glow-top':'#ffffff','--glow-bottom':'#c6e3ff'
+    }
+  },
+  denim: {
+    name: 'Denim blue',
+    desc: 'Medium blue with soft cream contrast.',
+    vars: {
+      '--paper':'#dceaff','--paper-edge':'#6d95ce','--paper-deep':'#b9d1f3','--card':'#f8fbff',
+      '--ink':'#07162d','--ink-soft':'#17305a','--ink-faint':'#496b9b','--rule':'#4f7fbd',
+      '--scissors':'#b8192d','--scissors-hi':'#e92b42','--scissors-bg':'#ffe0e5',
+      '--correct':'#006c3a','--correct-bg':'#d4f4e1','--gold':'#9b6400','--gold-bg':'#ffe7ad','--teal':'#005f86',
+      '--glow-top':'#ffffff','--glow-bottom':'#aac9ef'
+    }
+  },
+  deepBlue: {
+    name: 'Deep blue',
+    desc: 'Dark blue background with bright readable cards.',
+    vars: {
+      '--paper':'#102a55','--paper-edge':'#4b78b8','--paper-deep':'#183b72','--card':'#f4f8ff',
+      '--ink':'#06132a','--ink-soft':'#193967','--ink-faint':'#6380a9','--rule':'#6f96cc',
+      '--scissors':'#c61d3a','--scissors-hi':'#ff3558','--scissors-bg':'#ffe0e7',
+      '--correct':'#007a4a','--correct-bg':'#d6f5e6','--gold':'#a06700','--gold-bg':'#ffe6a8','--teal':'#006c94',
+      '--glow-top':'#244f91','--glow-bottom':'#0b2146'
+    }
+  },
+  royalBlue: {
+    name: 'Royal blue',
+    desc: 'Saturated classroom blue with gold highlights.',
+    vars: {
+      '--paper':'#071f66','--paper-edge':'#315ab8','--paper-deep':'#102d82','--card':'#0b2a78',
+      '--ink':'#f7fbff','--ink-soft':'#d5e7ff','--ink-faint':'#a9c2ee','--rule':'#7ba1e8',
+      '--scissors':'#ff6b7f','--scissors-hi':'#ff3154','--scissors-bg':'#381728',
+      '--correct':'#8cffc1','--correct-bg':'#103f34','--gold':'#ffd166','--gold-bg':'#4c3510','--teal':'#82e8ff',
+      '--glow-top':'#12378f','--glow-bottom':'#071f66'
+    }
+  },
+  navyInk: {
+    name: 'Navy ink',
+    desc: 'Very dark blue, calm and strongly contrasted.',
+    vars: {
+      '--paper':'#061426','--paper-edge':'#27466f','--paper-deep':'#0b203a','--card':'#0e2747',
+      '--ink':'#f4f8ff','--ink-soft':'#d6e4f7','--ink-faint':'#9fb3d1','--rule':'#5378aa',
+      '--scissors':'#ff5a72','--scissors-hi':'#ff2f52','--scissors-bg':'#3d1522',
+      '--correct':'#77ffb0','--correct-bg':'#123b2b','--gold':'#ffd36e','--gold-bg':'#493711','--teal':'#72ddff',
+      '--glow-top':'#102b50','--glow-bottom':'#061426'
+    }
+  },
+  midnightBlue: {
+    name: 'Midnight blue',
+    desc: 'The darkest blue option for projector mode.',
+    vars: {
+      '--paper':'#020b1a','--paper-edge':'#193964','--paper-deep':'#07162b','--card':'#0a1d36',
+      '--ink':'#f8fbff','--ink-soft':'#dce8f8','--ink-faint':'#9eb2cf','--rule':'#456d9f',
+      '--scissors':'#ff4d6d','--scissors-hi':'#ff174f','--scissors-bg':'#341320',
+      '--correct':'#6dffab','--correct-bg':'#0e3525','--gold':'#ffd166','--gold-bg':'#3d2f11','--teal':'#63d8ff',
+      '--glow-top':'#0c2a57','--glow-bottom':'#020b1a'
+    }
+  },
+  emerald: {
+    name: 'Emerald board',
+    desc: 'Clear classroom green with cream cards.',
+    vars: {
+      '--paper':'#e8f7ea','--paper-edge':'#8bc59b','--paper-deep':'#c6e9cf','--card':'#fffef3',
+      '--ink':'#071a0d','--ink-soft':'#1d442b','--ink-faint':'#52705c','--rule':'#4f965f',
+      '--scissors':'#b32121','--scissors-hi':'#e03131','--scissors-bg':'#ffe0df',
+      '--correct':'#005f2f','--correct-bg':'#cef3dc','--gold':'#8f6100','--gold-bg':'#ffe8a6','--teal':'#005a64',
+      '--glow-top':'#fbfff7','--glow-bottom':'#b8e7c5'
+    }
+  },
+  royalPlum: {
+    name: 'Royal plum',
+    desc: 'Deep purple contrast with gold support.',
+    vars: {
+      '--paper':'#f7eaff','--paper-edge':'#c495dc','--paper-deep':'#e7c7f5','--card':'#fff9ff',
+      '--ink':'#1a0624','--ink-soft':'#40204e','--ink-faint':'#735581','--rule':'#a05fc2',
+      '--scissors':'#a0003c','--scissors-hi':'#df0053','--scissors-bg':'#ffdbe9',
+      '--correct':'#006b3d','--correct-bg':'#d7f4e4','--gold':'#9d6700','--gold-bg':'#ffe7ab','--teal':'#005b78',
+      '--glow-top':'#ffffff','--glow-bottom':'#dfb8f3'
+    }
+  },
+  blackboard: {
+    name: 'Blackboard chalk',
+    desc: 'Dark green board, bright chalk text.',
+    vars: {
+      '--paper':'#10251d','--paper-edge':'#2e5747','--paper-deep':'#18362b','--card':'#173227',
+      '--ink':'#fff7df','--ink-soft':'#e6d7b6','--ink-faint':'#b9a982','--rule':'#75977e',
+      '--scissors':'#ff6b5f','--scissors-hi':'#ff3f35','--scissors-bg':'#54221f',
+      '--correct':'#9dffb1','--correct-bg':'#244f30','--gold':'#ffd166','--gold-bg':'#55441d','--teal':'#92e4ff',
+      '--glow-top':'#23483a','--glow-bottom':'#10251d'
+    }
+  },
+  midnightNeon: {
+    name: 'Midnight neon',
+    desc: 'Maximum contrast for projector use.',
+    vars: {
+      '--paper':'#0d1117','--paper-edge':'#30363d','--paper-deep':'#161b22','--card':'#111827',
+      '--ink':'#f8fafc','--ink-soft':'#d1d5db','--ink-faint':'#9ca3af','--rule':'#4b5563',
+      '--scissors':'#ff4d6d','--scissors-hi':'#ff174f','--scissors-bg':'#3a1420',
+      '--correct':'#5cff9d','--correct-bg':'#123821','--gold':'#ffd166','--gold-bg':'#3c2e11','--teal':'#56d9ff',
+      '--glow-top':'#1e293b','--glow-bottom':'#111827'
+    }
+  },
+  carbonAmber: {
+    name: 'Carbon amber',
+    desc: 'Charcoal background with amber highlights.',
+    vars: {
+      '--paper':'#171717','--paper-edge':'#4a3a1a','--paper-deep':'#24201a','--card':'#222222',
+      '--ink':'#fff4d6','--ink-soft':'#e7c98f','--ink-faint':'#b59b65','--rule':'#8a6b2d',
+      '--scissors':'#ff7043','--scissors-hi':'#ff3d00','--scissors-bg':'#472016',
+      '--correct':'#8dff8d','--correct-bg':'#203b20','--gold':'#ffca28','--gold-bg':'#4a390d','--teal':'#64d8ff',
+      '--glow-top':'#2b261c','--glow-bottom':'#171717'
+    }
+  },
+  whiteboard: {
+    name: 'Whiteboard marker',
+    desc: 'Clean white with bold marker colours.',
+    vars: {
+      '--paper':'#f8fafc','--paper-edge':'#94a3b8','--paper-deep':'#e2e8f0','--card':'#ffffff',
+      '--ink':'#020617','--ink-soft':'#1e293b','--ink-faint':'#64748b','--rule':'#64748b',
+      '--scissors':'#dc2626','--scissors-hi':'#ef4444','--scissors-bg':'#fee2e2',
+      '--correct':'#15803d','--correct-bg':'#dcfce7','--gold':'#a16207','--gold-bg':'#fef3c7','--teal':'#0369a1',
+      '--glow-top':'#ffffff','--glow-bottom':'#dbeafe'
+    }
+  },
+
+  royalYellow: {
+    name: 'Royal blue & bright yellow',
+    desc: 'Your requested vivid yellow-and-royal-blue classroom theme.',
+    vars: {
+      '--paper':'#ffdf00','--paper-edge':'#0b2a78','--paper-deep':'#ffd000','--card':'#0b2a78',
+      '--ink':'#ffffff','--ink-soft':'#eaf2ff','--ink-faint':'#b9ccff','--rule':'#ffef75',
+      '--scissors':'#ff3b5f','--scissors-hi':'#ff174f','--scissors-bg':'#34122a',
+      '--correct':'#00ff9c','--correct-bg':'#0d4f3a','--gold':'#ffdf00','--gold-bg':'#4f4100','--teal':'#7de8ff',
+      '--glow-top':'#fff36b','--glow-bottom':'#0b2a78'
+    }
+  },
+  yellowBlueCards: {
+    name: 'Bright yellow cards',
+    desc: 'Royal blue page with bright yellow task cards.',
+    vars: {
+      '--paper':'#082b83','--paper-edge':'#ffd400','--paper-deep':'#0d3aa7','--card':'#ffdf00',
+      '--ink':'#061642','--ink-soft':'#10265e','--ink-faint':'#345093','--rule':'#ffe96b',
+      '--scissors':'#e0003c','--scissors-hi':'#ff174f','--scissors-bg':'#ffe1ea',
+      '--correct':'#006b3d','--correct-bg':'#d8f8e5','--gold':'#7a4e00','--gold-bg':'#fff1a8','--teal':'#005b8f',
+      '--glow-top':'#1644b8','--glow-bottom':'#061d5c'
+    }
+  },
+  lemonRoyal: {
+    name: 'Lemon royal light',
+    desc: 'Bright but lighter: yellow surface, royal-blue text and controls.',
+    vars: {
+      '--paper':'#fff36b','--paper-edge':'#1f4db8','--paper-deep':'#ffe34a','--card':'#fffde7',
+      '--ink':'#071f66','--ink-soft':'#17327d','--ink-faint':'#5265a0','--rule':'#1f4db8',
+      '--scissors':'#d60035','--scissors-hi':'#ff174f','--scissors-bg':'#ffe0e9',
+      '--correct':'#006b3d','--correct-bg':'#d7f4e4','--gold':'#9a6500','--gold-bg':'#fff0a8','--teal':'#005d9f',
+      '--glow-top':'#ffffff','--glow-bottom':'#ffe34a'
+    }
+  },
+  cobaltLemon: {
+    name: 'Cobalt & lemon',
+    desc: 'Cool blue base with vivid lemon accents.',
+    vars: {
+      '--paper':'#123c9c','--paper-edge':'#ffe100','--paper-deep':'#0b2a78','--card':'#f7fbff',
+      '--ink':'#061642','--ink-soft':'#1a3470','--ink-faint':'#5a70a8','--rule':'#ffe100',
+      '--scissors':'#e0003c','--scissors-hi':'#ff174f','--scissors-bg':'#ffe0e8',
+      '--correct':'#007a3d','--correct-bg':'#d8f8e5','--gold':'#b88700','--gold-bg':'#fff1a8','--teal':'#006f9f',
+      '--glow-top':'#1b55c8','--glow-bottom':'#092665'
+    }
+  },
+  navyGold: {
+    name: 'Navy & gold',
+    desc: 'Formal dark blue with strong gold contrast.',
+    vars: {
+      '--paper':'#071428','--paper-edge':'#233b63','--paper-deep':'#10213d','--card':'#0d1b33',
+      '--ink':'#fff7dc','--ink-soft':'#ddd2aa','--ink-faint':'#aeb7c6','--rule':'#5470a2',
+      '--scissors':'#ff5b5b','--scissors-hi':'#ff2e2e','--scissors-bg':'#421b25',
+      '--correct':'#7dffad','--correct-bg':'#173b2a','--gold':'#ffd166','--gold-bg':'#4a3611','--teal':'#6ddcff',
+      '--glow-top':'#18345e','--glow-bottom':'#071428'
+    }
+  }
+};
+let currentSchemeId = localStorage.getItem('hj_colour_scheme') || 'classic';
+function applyColorScheme(id){
+  const scheme = COLOR_SCHEMES[id] || COLOR_SCHEMES.classic;
+  currentSchemeId = COLOR_SCHEMES[id] ? id : 'classic';
+  Object.entries(scheme.vars).forEach(([k,v]) => document.documentElement.style.setProperty(k, v));
+  localStorage.setItem('hj_colour_scheme', currentSchemeId);
+}
+function themeSwatches(vars){
+  const keys = ['--paper','--ink','--scissors','--gold'];
+  return keys.map(k => `<span class="theme-swatch" style="background:${vars[k]}"></span>`).join('');
+}
+
+
+/* parse "He looked ‹at› the sky." → tokens + answers */
+function parseSentence(text){
+  const tokens = [];      // array of {type:'text'|'gap', value, isSuffix}
+  const answers = [];     // ordered list of correct words for each gap
+  const re = /‹([^›]+)›/g;
+  let last = 0, m;
+  while ((m = re.exec(text)) !== null){
+    if (m.index > last){
+      tokens.push({ type:'text', value: text.slice(last, m.index) });
+    }
+    // detect suffix: previous text didn't end with whitespace AND the gap word looks like a suffix
+    const prev = text.slice(0, m.index);
+    const isSuffix = prev.length > 0 && /[A-Za-z]$/.test(prev) && !/\s$/.test(prev);
+    tokens.push({ type:'gap', value: m[1], isSuffix });
+    answers.push(m[1]);
+    last = re.lastIndex;
+  }
+  if (last < text.length) tokens.push({ type:'text', value: text.slice(last) });
+  return { tokens, answers };
+}
+
+function fullSentence(text){
+  return text.replace(/‹([^›]+)›/g, '$1');
+}
+
+/* render a sentence with gaps as HTML; optionally fill in user's answer */
+function renderSentenceHTML(tokens, opts={}){
+  const filled  = opts.filled  || null;   // array of strings (same length as gaps)
+  const showAns = opts.showAns || false;  // when true, show answers and mark correct
+  let gi = 0;
+  return tokens.map(t => {
+    if (t.type === 'text') return escapeHTML(t.value);
+    const suffixCls = t.isSuffix ? ' suffix' : '';
+    if (showAns){
+      const user = filled ? filled[gi] : null;
+      const correct = t.value;
+      const cls = 'gap filled' + suffixCls;
+      gi++;
+      return `<span class="${cls}">${escapeHTML(correct)}</span>`;
+    }
+    if (filled && filled[gi] != null){
+      const cls = 'gap filled' + suffixCls;
+      const txt = filled[gi];
+      gi++;
+      return `<span class="${cls}">${escapeHTML(txt)}</span>`;
+    }
+    gi++;
+    return `<span class="gap${suffixCls}">${t.isSuffix ? '…' : '___'}</span>`;
+  }).join('');
+}
+
+/* ---------- QUESTION GENERATORS ---------- */
+function collectAllExamples(point){
+  /* gather examples from main + notes */
+  const all = [];
+  (point.examples || []).forEach(ex => all.push({ ex, fromNote: null, point }));
+  (point.notes || []).forEach(note => {
+    (note.examples || []).forEach(ex => all.push({ ex, fromNote: note, point }));
+  });
+  return all;
+}
+
+function pickGappedExamples(packs, count){
+  /* Build a pool of (point, example) pairs where the example contains gap markers */
+  const pool = [];
+  packs.forEach(pack => {
+    pack.points.forEach(point => {
+      collectAllExamples(point).forEach(item => {
+        if (/‹[^›]+›/.test(item.ex.en)) pool.push(item);
+      });
+    });
+  });
+  return shuffle(pool).slice(0, Math.min(count, pool.length));
+}
+
+function makeQuestion(item, exType){
+  /* item: { ex, fromNote, point } */
+  const parsed = parseSentence(item.ex.en);
+  return {
+    id: Math.random().toString(36).slice(2,10),
+    point: item.point,
+    fromNote: item.fromNote,
+    ex: item.ex,
+    parsed,
+    exType,
+    answer: parsed.answers,
+  };
+}
+
+function pointHasTrap(point){
+  return (point.warnings || []).some(w => w && w.wrongChoice);
+}
+
+function pickTrapExamples(packs, count){
+  const pool = [];
+  packs.forEach(pack => {
+    pack.points.forEach(point => {
+      if (!pointHasTrap(point)) return;
+      collectAllExamples(point).forEach(item => {
+        if (/‹[^›]+›/.test(item.ex.en)) pool.push(item);
+      });
+    });
+  });
+  return shuffle(pool).slice(0, Math.min(count, pool.length));
+}
+
+function cleanSentenceText(s){
+  return String(s || '').replace(/\s+([.,!?;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
+function omittedSentence(text){
+  return cleanSentenceText(String(text || '').replace(/‹[^›]+›/g, ''));
+}
+
+function makeContrastWrong(sentence, point){
+  const s = String(sentence || '');
+  const topic = String((point && point.topic) || '').toLowerCase();
+  if (/‹[^›]+›/.test(s)) return omittedSentence(s);
+  if (topic.includes('regard as') && /\bconsiders?\b/i.test(s)){
+    return cleanSentenceText(s.replace(/\b(considers?|considered)\s+(me|you|him|her|us|them)\s+/i, '$1 $2 as '));
+  }
+  if (topic.includes('search for') && /\bsearched\b/i.test(s)){
+    return cleanSentenceText(s.replace(/\bsearched\b/i, 'searched for'));
+  }
+  if (topic.includes('wait for') && /\bawaiting\b/i.test(s)){
+    return cleanSentenceText(s.replace(/\bawaiting\b/i, 'awaiting for'));
+  }
+  if (topic.includes('write to') && /\bwrote\s+(me|you|him|her|us|them)\s+/i.test(s)){
+    return cleanSentenceText(s.replace(/\bwrote\s+(me|you|him|her|us|them)\s+/i, 'wrote to $1 '));
+  }
+  return null;
+}
+
+function pickContrastExamples(packs, count){
+  const pool = [];
+  packs.forEach(pack => {
+    pack.points.forEach(point => {
+      const baseExamples = (point.examples || []).filter(ex => ex && ex.en);
+      (point.notes || []).forEach(note => {
+        (note.examples || []).forEach(noteEx => {
+          baseExamples.forEach(baseEx => {
+            const wrongA = makeContrastWrong(baseEx.en, point);
+            const wrongB = makeContrastWrong(noteEx.en, point);
+            if (wrongA || wrongB){
+              pool.push({ point, ex: baseEx, noteEx, fromNote: note, wrongA, wrongB });
+            }
+          });
+        });
+      });
+    });
+  });
+  return shuffle(pool).slice(0, Math.min(count, pool.length));
+}
+
+function makeContrastQuestion(item){
+  const aCorrect = cleanSentenceText(fullSentence(item.ex.en));
+  const bCorrect = cleanSentenceText(fullSentence(item.noteEx.en));
+  const variants = [
+    { a: aCorrect, b: bCorrect, key: 'both', label: 'Both correct' }
+  ];
+  if (item.wrongA) variants.push({ a: item.wrongA, b: bCorrect, key: 'b', label: 'Only B is correct' });
+  if (item.wrongB) variants.push({ a: aCorrect, b: item.wrongB, key: 'a', label: 'Only A is correct' });
+  if (item.wrongA && item.wrongB) variants.push({ a: item.wrongA, b: item.wrongB, key: 'neither', label: 'Both wrong' });
+  const variant = pick(variants);
+  return {
+    id: Math.random().toString(36).slice(2,10),
+    point: item.point,
+    fromNote: item.fromNote,
+    ex: item.ex,
+    parsed: parseSentence(item.ex.en),
+    exType: 'samediff',
+    answer: [variant.label],
+    contrast: {
+      a: variant.a, b: variant.b, correctKey: variant.key,
+      correctLabel: variant.label, aCorrect, bCorrect,
+      huA: item.ex.hu || '', huB: item.noteEx.hu || ''
+    }
+  };
+}
+
+
+function normalizeFindCorrectSentence(item, idx){
+  if (typeof item === 'string') return { text: item, correct: false, key: String(idx) };
+  const text = item.text || item.sentence || item.en || item.value || '';
+  const rawCorrect = item.correct ?? item.isCorrect ?? item.acceptable ?? item.good;
+  const status = String(item.sourceStatus || item.status || '').toLowerCase();
+  const correct = rawCorrect === true || rawCorrect === 'true' || rawCorrect === 1 || status.includes('correct') || status.includes('acceptable') || status.includes('good');
+  return {
+    text: cleanSentenceText(text),
+    correct,
+    key: String(item.key || idx),
+    hu: item.hu || item.translationHu || item.translation_hu || '',
+    note: item.note || item.explanation || ''
+  };
+}
+
+function normalizeFindCorrectTask(task, pack, point=null){
+  const rawSentences = task.sentences || task.options || task.choices || task.items || [];
+  const sentences = rawSentences.map(normalizeFindCorrectSentence).filter(x => x.text);
+  const correctCount = sentences.filter(x => x.correct).length;
+  if (sentences.length < 3 || correctCount < 1 || correctCount === sentences.length) return null;
+  const sourcePoint = point || {
+    id: task.id || Math.random().toString(36).slice(2,10),
+    section: task.section || (pack.meta && (pack.meta.packTitleEn || pack.meta.packTitleHu)) || 'Source',
+    topic: task.topic || task.title || 'Find the correct sentences',
+    topicHu: task.topicHu || '',
+    pattern: task.pattern || '',
+    explanation: task.explanation || {
+      en: task.explanationEn || task.rule || task.instruction || 'Choose every sentence that is acceptable according to the source.',
+      hu: task.explanationHu || ''
+    },
+    warnings: task.warnings || []
+  };
+  return {
+    id: task.id || Math.random().toString(36).slice(2,10),
+    point: sourcePoint,
+    fromNote: null,
+    ex: { en:'', hu: task.instruction || 'Choose all acceptable sentences.' },
+    parsed: parseSentence(''),
+    exType: 'findcorrect',
+    answer: sentences.filter(x => x.correct).map(x => x.text),
+    findCorrect: {
+      instruction: task.instruction || 'Choose all acceptable sentences.',
+      sentences: shuffle(sentences).map((x, i) => ({...x, displayKey: String.fromCharCode(65+i)}))
+    }
+  };
+}
+
+function pickFindCorrectExamples(packs, count){
+  const pool = [];
+  packs.forEach(pack => {
+    const taskLists = [];
+    ['findCorrectTasks','findCorrect','multiSelectTasks','tasks','exercises'].forEach(k => {
+      if (Array.isArray(pack[k])) taskLists.push(...pack[k]);
+    });
+    taskLists.forEach(task => {
+      const type = String(task.type || task.exerciseType || '').toLowerCase();
+      const hasSentenceChoices = task.sentences || task.options || task.choices || task.items;
+      if ((type === 'findcorrect' || type === 'find_correct' || type === 'multiselectcorrect' || type === 'multi-select-correct' || type === 'acceptable') && hasSentenceChoices){
+        const q = normalizeFindCorrectTask(task, pack);
+        if (q) pool.push(q);
+      }
+    });
+    (pack.points || []).forEach(point => {
+      const pointLists = [];
+      ['findCorrect','findCorrectTasks','sentenceChoices','multiSelect'].forEach(k => {
+        if (Array.isArray(point[k])) pointLists.push(...point[k]);
+      });
+      pointLists.forEach(task => {
+        const q = normalizeFindCorrectTask(task, pack, point);
+        if (q) pool.push(q);
+      });
+    });
+  });
+  return shuffle(pool).slice(0, Math.min(count, pool.length));
+}
+
+function buildQuestions(packs, count, exTypes){
+  // Only the source-faithful “Find the correct ones” task type is used.
+  // Other generated task types are intentionally ignored.
+  return pickFindCorrectExamples(packs, count);
+}
+
+/* multichoice distractor pool */
+function gapNeighbourWords(q){
+  const toks = (q && q.parsed && q.parsed.tokens) ? q.parsed.tokens : [];
+  const gi = toks.findIndex(t => t.type === 'gap');
+  const wordBefore = (idx) => {
+    for (let i=idx-1; i>=0; i--){
+      const m = String(toks[i].text || '').match(/([A-Za-z’']+)\s*$/);
+      if (m) return m[1].toLowerCase();
+    }
+    return '';
+  };
+  const wordAfter = (idx) => {
+    for (let i=idx+1; i<toks.length; i++){
+      const m = String(toks[i].text || '').match(/^\s*([A-Za-z’']+)/);
+      if (m) return m[1].toLowerCase();
+    }
+    return '';
+  };
+  return { before: gi >= 0 ? wordBefore(gi) : '', after: gi >= 0 ? wordAfter(gi) : '' };
+}
+
+function visibleWordsOutsideGap(q){
+  const toks = (q && q.parsed && q.parsed.tokens) ? q.parsed.tokens : [];
+  const visible = toks.filter(t => t.type !== 'gap').map(t => t.text || '').join(' ');
+  const stop = new Set(['a','an','the','of','to','in','on','at','for','with','from','by','as','is','are','was','were','be','been','being','and','or','but','not','no','do','does','did','will','would','can','could','may','might','must','should','have','has','had','i','you','he','she','it','we','they','my','your','his','her','our','their']);
+  return new Set((visible.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || []).filter(w => !stop.has(w) && w.length > 2));
+}
+
+function stripVisibleContextFromTrap(trap, correct, q){
+  let x = String(trap || '').trim().replace(/^\*+/, '').trim();
+  if (!x) return '';
+  const correctNorm = normalizeAnswer(correct);
+  const {before, after} = gapNeighbourWords(q);
+  // If the source warning gives a whole Hunglish phrase, reduce it to the part that fits the actual gap.
+  if (before){
+    const re = new RegExp('^' + before.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i');
+    x = x.replace(re, '').trim();
+  }
+  if (after){
+    const re = new RegExp('\\s+' + after.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+    x = x.replace(re, '').trim();
+  }
+  // If the warning is of the form "only but" / "just but", keep the real wrong gap candidate.
+  const words = normalizeAnswer(x).split(' ').filter(Boolean);
+  const cwords = correctNorm.split(' ').filter(Boolean);
+  if (cwords.length === 1 && words.length === 2 && words[1] === cwords[0]) x = words[0];
+  // If the warning is "noun + preposition" but the gap expects a single noun, keep the comparable noun only.
+  const preps = new Set(COMMON_PREPS.concat(['than']));
+  if (cwords.length === 1 && words.length === 2 && preps.has(words[1]) && words[0] !== 'else') x = words[0];
+  // If the warning simply adds a preposition to the correct word (outlook in), it is not a real challenge.
+  if (cwords.length === 1 && words.length > 1 && words[0] === cwords[0]) return '';
+  return x;
+}
+
+function isUsefulDistractorForQuestion(choice, correct, q){
+  const c = String(choice || '').trim();
+  if (!c) return false;
+  const cn = normalizeAnswer(c);
+  const an = normalizeAnswer(correct);
+  if (!cn || cn === an) return false;
+  // Avoid distractors that repeat a visible content word from the sentence; they usually become obviously impossible.
+  const visible = visibleWordsOutsideGap(q);
+  const words = cn.match(/[a-z]+(?:'[a-z]+)?/g) || [];
+  if (words.some(w => visible.has(w))) return false;
+  return true;
+}
+
+function distractorsFor(answer, gap, point=null, q=null){
+  const rawTraps = point && Array.isArray(point.warnings)
+    ? point.warnings.filter(w => w && w.wrongChoice && !w.acceptableButLessRecommended).map(w => w.wrongChoice).filter(Boolean)
+    : [];
+  const sourcePool = uniqueByNormalized(rawTraps.map(t => q ? stripVisibleContextFromTrap(t, answer, q) : t))
+    .filter(x => isUsefulDistractorForQuestion(x, answer, q));
+  if (sourcePool.length >= 3) return shuffle(sourcePool).slice(0, 3);
+
+  if (gap && gap.isSuffix){
+    const pool = COMMON_SUFFIX.filter(s => normalizeAnswer(s) !== normalizeAnswer(answer));
+    return shuffle(uniqueByNormalized([...sourcePool, ...pool])).slice(0, 3);
+  }
+
+  let fallbackPool = COMMON_PREPS;
+  const ans = normalizeAnswer(answer);
+
+  // Source-sensitive fallback sets: use comparable alternatives, not random preposition phrases.
+  if (point && point.issueNo === 89){
+    fallbackPool = ans === 'appearance' ? ['outlook','look','view','prospect'] : ['appearance','look','view','prospect'];
+  } else if (point && point.issueNo === 84){
+    fallbackPool = ans === 'but' ? ['else than','only','just','except'] : ['but','only','just','except'];
+  } else if (point && point.issueNo === 85){
+    fallbackPool = ['very','too','so','enough'];
+  } else if (point && point.issueNo === 90){
+    fallbackPool = ['own','an own','the own','one own'];
+  } else if (ARTICLES_ETC.includes(answer)) {
+    fallbackPool = ['the','a','an','∅','of','to','in','on'];
+  }
+
+  return shuffle(uniqueByNormalized([...sourcePool, ...fallbackPool])
+    .filter(x => isUsefulDistractorForQuestion(x, answer, q)))
+    .slice(0, 3);
+}
+
+/* ---------- SCREEN: HOME ---------- */
+function renderHome(){
+  const numPacks = STATE.packs.length;
+  const numFindCorrect = STATE.packs.reduce((a,p) => a + ((p.findCorrectTasks||p.findCorrect||p.multiSelectTasks||[]).length), 0);
+  $('#mastheadMeta').innerHTML = `<b>${numPacks}</b> packs · <b>${numFindCorrect}</b> Find the correct ones tasks loaded`;
+  $('#app').innerHTML = `
+    <section class="hero">
+      <div>
+        <div class="eyebrow">English mistake trainer</div>
+        <h1 class="hero-title">PROBLEM <em>ENGLISH</em></h1>
+        <p class="hero-tag">A playful English-language trainer based on László Budai's <em>Angol Hibaigazító</em>.
+        Compete alone, or pit teams against each other.</p>
+      </div>
+      <div class="hero-aside">
+        <div><b class="big">${numFindCorrect}</b></div>
+        <div>Find the correct ones tasks loaded from the source</div>
+        <div class="mt-2"><b>${numPacks}</b> packs</div>
+      </div>
+    </section>
+
+    <div class="mode-grid">
+      <button class="mode-card" id="modeSolo">
+        <span class="num">1</span>
+        <h3>Solo Mode</h3>
+        <p>Play alone. Time and score are tracked. Tap REVEAL anytime to see the rule.</p>
+        <span class="arrow">▸ START</span>
+      </button>
+      <button class="mode-card" id="modeTeam">
+        <span class="num">2</span>
+        <h3>Team Mode</h3>
+        <p>Hot-seat: 2–4 teams on one device, taking turns. Podium decides the winner.</p>
+        <span class="arrow">▸ START</span>
+      </button>
+    </div>
+
+    <div class="util-row">
+      <span class="label">More</span>
+      <button class="btn btn-ghost" id="btnPacks">Manage JSON packs</button>
+      <button class="btn btn-ghost" id="btnColours">Colour scheme</button>
+      <button class="btn btn-quiet" id="btnAbout">What is this?</button>
+    </div>
+  `;
+
+  $('#modeSolo').addEventListener('click', () => { Audio_.click(); STATE.mode = 'solo'; STATE.screen = 'setupSolo'; render(); });
+  $('#modeTeam').addEventListener('click', () => { Audio_.click(); STATE.mode = 'team'; STATE.screen = 'setupTeam'; render(); });
+  $('#btnPacks').addEventListener('click', openPacksModal);
+  $('#btnColours').addEventListener('click', openColourModal);
+  $('#btnAbout').addEventListener('click', openAboutModal);
+}
+
+/* ---------- SCREEN: SETUP (SOLO) ---------- */
+function renderSetupSolo(){
+  $('#mastheadMeta').innerHTML = `Solo setup`;
+  $('#app').innerHTML = `
+    <button class="btn btn-quiet" data-back style="margin-bottom:8px">‹ Back to home</button>
+
+    <h2>Solo Mode setup</h2>
+    <p class="muted" style="margin-top:6px">A few clicks and you're ready to practice.</p>
+
+    <div class="setup mt-4">
+      <div class="setup-block">
+        <h3><span class="badge">1</span>What's your name?</h3>
+        <input type="text" class="text-input" id="playerName" placeholder="e.g. Anna" value="${escapeHTML(STATE.player.name)}">
+      </div>
+
+      ${packSelectorBlock(2)}
+      ${materialRangeBlock(3)}
+      ${exTypeBlock(4)}
+      ${questionCountBlock(5)}
+
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn btn-primary btn-big" id="goPlay">Start practice ▸</button>
+      </div>
+    </div>
+  `;
+  bindCommonSetup();
+  $('#playerName').addEventListener('input', e => STATE.player.name = e.target.value.trim() || 'Student');
+  $('#goPlay').addEventListener('click', () => {
+    if (!STATE.selectedPackIds.length){ toast('Pick at least one pack!'); return; }
+    STATE.exTypes = ['findcorrect'];
+    startGame();
+  });
+  $('[data-back]').addEventListener('click', () => { Audio_.click(); STATE.screen='home'; render(); });
+}
+
+/* ---------- SCREEN: SETUP (TEAM) ---------- */
+function renderSetupTeam(){
+  $('#mastheadMeta').innerHTML = `Team setup`;
+  if (STATE.teams.length < 2){
+    STATE.teams = [
+      { id:1, name:'Red Team', color: TEAM_COLORS[0], score: 0 },
+      { id:2, name:'Blue Team',   color: TEAM_COLORS[1], score: 0 },
+    ];
+  }
+  $('#app').innerHTML = `
+    <button class="btn btn-quiet" data-back style="margin-bottom:8px">‹ Back to home</button>
+    <h2>Team Mode — Hot-seat</h2>
+    <p class="muted" style="margin-top:6px">2–4 teams, one device. Take turns — finish on the podium.</p>
+
+    <div class="setup mt-4">
+      <div class="setup-block">
+        <h3><span class="badge">1</span>Teams</h3>
+        <div class="teams-list" id="teamsList"></div>
+        <button class="btn btn-quiet mt-2" id="addTeam">+ Add team</button>
+      </div>
+
+      ${packSelectorBlock(2)}
+      ${materialRangeBlock(3)}
+      ${exTypeBlock(4)}
+      ${questionCountBlock(5, 'questions per team')}
+
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn btn-primary btn-big" id="goPlay">Start team battle ▸</button>
+      </div>
+    </div>
+  `;
+  bindCommonSetup();
+  renderTeamsList();
+  $('#addTeam').addEventListener('click', () => {
+    if (STATE.teams.length >= 4){ toast('Maximum 4 teams.'); return; }
+    const i = STATE.teams.length;
+    STATE.teams.push({ id: i+1, name: `Team ${i+1}`, color: TEAM_COLORS[i%TEAM_COLORS.length], score: 0 });
+    renderTeamsList();
+    updateQuestionCountControl();
+  });
+  $('#goPlay').addEventListener('click', () => {
+    if (!STATE.selectedPackIds.length){ toast('Pick at least one pack!'); return; }
+    STATE.exTypes = ['findcorrect'];
+    STATE.teams.forEach(t => t.score = 0);
+    STATE.currentTeamIdx = 0;
+    startGame();
+  });
+  $('[data-back]').addEventListener('click', () => { Audio_.click(); STATE.screen='home'; render(); });
+}
+
+function renderTeamsList(){
+  const root = $('#teamsList');
+  root.innerHTML = STATE.teams.map((t, i) => `
+    <div class="team-row" data-i="${i}">
+      <span class="swatch" style="background:${t.color}"></span>
+      <input type="text" class="text-input" value="${escapeHTML(t.name)}" data-name>
+      ${ STATE.teams.length > 2 ? `<button data-del title="Remove team">✕</button>` : '' }
+    </div>
+  `).join('');
+  $$('#teamsList .team-row').forEach(row => {
+    const i = +row.dataset.i;
+    row.querySelector('[data-name]').addEventListener('input', e => {
+      STATE.teams[i].name = e.target.value.trim() || `Team ${i+1}`;
+    });
+    const del = row.querySelector('[data-del]');
+    if (del) del.addEventListener('click', () => {
+      STATE.teams.splice(i, 1);
+      renderTeamsList();
+      updateQuestionCountControl();
+    });
+  });
+}
+
+/* ---------- COMMON SETUP BLOCKS ---------- */
+function packSelectorBlock(n){
+  return `
+    <div class="setup-block">
+      <h3><span class="badge">${n}</span>Packs</h3>
+      <div class="chips" id="packChips">
+        ${STATE.packs.map(p => `
+          <button class="chip ${STATE.selectedPackIds.includes(p.meta.packId)?'on':''}" data-pack="${p.meta.packId}">
+            ${escapeHTML(p.meta.packTitleEn || p.meta.packTitleHu || p.meta.packId)}
+            <span class="chip-meta">${((p.findCorrectTasks||p.findCorrect||p.multiSelectTasks||[]).length)} tasks</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+function exTypeBlock(n){
+  // The weaker generated exercise types have deliberately been removed.
+  // Only the source-faithful multi-select task type remains.
+  STATE.exTypes = ['findcorrect'];
+  return `
+    <div class="setup-block">
+      <h3><span class="badge">${n}</span>Exercise type</h3>
+      <div class="ex-grid" id="exChips">
+        <button class="ex-card on" data-ex="findcorrect" aria-pressed="true">
+          <span class="name">Find the correct ones</span>
+          <span class="desc">Choose every acceptable sentence. This is now the only active task type.</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+function selectedSetupPacks(){
+  return STATE.packs.filter(p => STATE.selectedPackIds.includes(p.meta.packId));
+}
+
+function firstNumber(...vals){
+  for (const v of vals){
+    if (v === null || v === undefined || v === '') continue;
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    const m = String(v).match(/\d+(?:\.\d+)?/);
+    if (m) return Number(m[0]);
+  }
+  return null;
+}
+
+function itemIssueNo(item){
+  if (!item) return null;
+  if (item.issueNo !== undefined) return Number(item.issueNo);
+  if (item.issue !== undefined) return Number(item.issue);
+  if (item.entryNo !== undefined) return Number(item.entryNo);
+  const sec = item.section || item.sectionId || '';
+  let m = String(sec).match(/(?:TT|Issue|Entry)[\s-]*(\d+)/i);
+  if (m) return Number(m[1]);
+  m = String(item.id || '').match(/^TT\s*(\d+)/i);
+  if (m) return Number(m[1]);
+  m = String(item.issueTitle || item.title || '').match(/^\s*(\d+)\b/);
+  if (m) return Number(m[1]);
+  return null;
+}
+
+function itemPointNo(item){
+  if (!item) return null;
+  if (item.pointNo !== undefined) return Number(item.pointNo);
+  if (item.point !== undefined) return Number(item.point);
+  if (typeof item.id === 'number') return item.id;
+  if (/^\d+$/.test(String(item.id || ''))) return Number(item.id);
+  return null;
+}
+
+function allTopLevelTaskLists(pack){
+  const keys = ['findCorrectTasks','findCorrect','multiSelectTasks','tasks','exercises'];
+  return keys.filter(k => Array.isArray(pack[k]));
+}
+
+function selectedMaterialInfo(packs=selectedSetupPacks()){
+  const issues = [];
+  const points = [];
+  packs.forEach(pack => {
+    (pack.sections || []).forEach(sec => {
+      const issue = itemIssueNo(sec);
+      if (issue !== null && Number.isFinite(issue)) issues.push(issue);
+    });
+    (pack.points || []).forEach(point => {
+      const issue = itemIssueNo(point);
+      const pointNo = itemPointNo(point);
+      if (issue !== null && Number.isFinite(issue)) issues.push(issue);
+      if (pointNo !== null && Number.isFinite(pointNo)) points.push(pointNo);
+    });
+    allTopLevelTaskLists(pack).forEach(k => {
+      (pack[k] || []).forEach(task => {
+        const issue = itemIssueNo(task);
+        const pointNo = itemPointNo(task);
+        if (issue !== null && Number.isFinite(issue)) issues.push(issue);
+        if (pointNo !== null && Number.isFinite(pointNo)) points.push(pointNo);
+      });
+    });
+  });
+  const nums = issues.length ? issues : points;
+  if (!nums.length) return null;
+  const kind = issues.length ? 'issue' : 'point';
+  const min = Math.min(...nums);
+  const max = Math.max(...nums);
+  return { kind, min, max, label: kind === 'issue' ? 'issues' : 'points' };
+}
+
+function syncMaterialRange(){
+  const info = selectedMaterialInfo();
+  if (!info){
+    STATE.materialRange = { kind: null, from: null, to: null, useAll: true };
+    return null;
+  }
+  if (STATE.materialRange.kind !== info.kind || STATE.materialRange.from === null || STATE.materialRange.to === null){
+    STATE.materialRange = { kind: info.kind, from: info.min, to: info.max, useAll: true };
+  }
+  STATE.materialRange.from = Math.max(info.min, Math.min(info.max, Number(STATE.materialRange.from)));
+  STATE.materialRange.to = Math.max(info.min, Math.min(info.max, Number(STATE.materialRange.to)));
+  if (STATE.materialRange.from > STATE.materialRange.to){
+    const tmp = STATE.materialRange.from;
+    STATE.materialRange.from = STATE.materialRange.to;
+    STATE.materialRange.to = tmp;
+  }
+  return info;
+}
+
+function itemMaterialNo(item, kind){
+  return kind === 'issue' ? itemIssueNo(item) : itemPointNo(item);
+}
+
+function itemInMaterialRange(item){
+  const info = syncMaterialRange();
+  if (!info || STATE.materialRange.useAll) return true;
+  const n = itemMaterialNo(item, info.kind);
+  if (n === null || !Number.isFinite(n)) return true;
+  return n >= STATE.materialRange.from && n <= STATE.materialRange.to;
+}
+
+function filterPacksByMaterialRange(packs=selectedSetupPacks()){
+  const info = syncMaterialRange();
+  if (!info || STATE.materialRange.useAll) return packs;
+  return packs.map(pack => {
+    const copy = {...pack};
+    if (Array.isArray(pack.points)) copy.points = pack.points.filter(itemInMaterialRange);
+    allTopLevelTaskLists(pack).forEach(k => {
+      copy[k] = (pack[k] || []).filter(itemInMaterialRange);
+    });
+    return copy;
+  });
+}
+
+function materialRangeBlock(n){
+  const info = syncMaterialRange();
+  if (!info){
+    return `
+      <div class="setup-block">
+        <h3><span class="badge">${n}</span>Select issues / sections to practise</h3>
+        <p class="muted">The selected JSON does not contain issue or point numbers, so all available material will be used.</p>
+      </div>
+    `;
+  }
+  const from = STATE.materialRange.from ?? info.min;
+  const to = STATE.materialRange.to ?? info.max;
+  const label = info.kind === 'issue' ? 'issues' : 'points';
+  const title = info.kind === 'issue' ? 'Issue range' : 'Point range';
+  return `
+    <div class="setup-block">
+      <h3><span class="badge">${n}</span>Select issues / sections to practise</h3>
+      <div class="qcount-wrap" id="materialRangeControl">
+        <div class="qcount-readout">
+          <span class="num" id="materialRangeReadout">${STATE.materialRange.useAll ? `${info.min}–${info.max}` : `${from}–${to}`}</span>
+          <span class="label">${label}</span>
+        </div>
+        <label class="chip ${STATE.materialRange.useAll ? 'on' : ''}" style="display:inline-flex;align-self:flex-start;margin-bottom:10px;">
+          <input type="checkbox" id="materialUseAll" ${STATE.materialRange.useAll ? 'checked' : ''} style="margin-right:8px;accent-color:var(--scissors);">
+          Use all available ${label}
+        </label>
+        <div class="qcount-slider-row">
+          <span class="minmax">${title}: from</span>
+          <input class="text-input" id="materialFrom" type="number" min="${info.min}" max="${info.max}" step="1" value="${from}" ${STATE.materialRange.useAll ? 'disabled' : ''} style="max-width:100px;text-align:center;">
+          <span class="minmax">to</span>
+          <input class="text-input" id="materialTo" type="number" min="${info.min}" max="${info.max}" step="1" value="${to}" ${STATE.materialRange.useAll ? 'disabled' : ''} style="max-width:100px;text-align:center;">
+        </div>
+        <div class="qcount-help" id="materialRangeHelp">Available ${label}: ${info.min}–${info.max}. The question slider updates after this range is applied.</div>
+      </div>
+    </div>
+  `;
+}
+
+function updateMaterialRangeControl(){
+  const info = syncMaterialRange();
+  const block = $('#materialRangeControl');
+  if (!block || !info) { updateQuestionCountControl(); return; }
+  const useAll = $('#materialUseAll');
+  const fromEl = $('#materialFrom');
+  const toEl = $('#materialTo');
+  const readout = $('#materialRangeReadout');
+  if (useAll) useAll.checked = STATE.materialRange.useAll;
+  if (fromEl){ fromEl.min = info.min; fromEl.max = info.max; fromEl.disabled = STATE.materialRange.useAll; fromEl.value = STATE.materialRange.from; }
+  if (toEl){ toEl.min = info.min; toEl.max = info.max; toEl.disabled = STATE.materialRange.useAll; toEl.value = STATE.materialRange.to; }
+  if (readout) readout.textContent = STATE.materialRange.useAll ? `${info.min}–${info.max}` : `${STATE.materialRange.from}–${STATE.materialRange.to}`;
+  updateQuestionCountControl();
+}
+
+function availableQuestionCount(packs=selectedSetupPacks(), exTypes=STATE.exTypes){
+  packs = filterPacksByMaterialRange(packs);
+  if (!packs.length) return 0;
+  return pickFindCorrectExamples(packs, Number.MAX_SAFE_INTEGER).length;
+}
+
+function questionCountMax(){
+  const available = availableQuestionCount();
+  if (STATE.mode === 'team'){
+    const teams = Math.max(1, STATE.teams.length || 1);
+    return Math.max(1, Math.floor(available / teams));
+  }
+  return Math.max(1, available);
+}
+
+function updateQuestionCountControl(){
+  const qSlider = $('#qcountSlider');
+  const qValue = $('#qcountValue');
+  const qMax = $('#qcountMax');
+  const qHelp = $('#qcountHelp');
+  if (!qSlider || !qValue) return;
+  const max = questionCountMax();
+  qSlider.max = max;
+  if (+qSlider.value > max) qSlider.value = max;
+  if (+STATE.numQuestions > max) STATE.numQuestions = max;
+  if (+STATE.numQuestions < 1) STATE.numQuestions = 1;
+  qSlider.value = STATE.numQuestions;
+  qValue.textContent = STATE.numQuestions;
+  if (qMax) qMax.textContent = max;
+  if (qHelp){
+    const available = availableQuestionCount();
+    qHelp.textContent = STATE.mode === 'team'
+      ? `Slide to set the exact number. Maximum is based on ${available} available questions and ${STATE.teams.length} teams.`
+      : `Slide to set the exact number. Maximum: ${available} available questions in the selected JSON pack(s).`;
+  }
+}
+
+function questionCountBlock(n, suffix='questions'){
+  const min = 1;
+  const max = questionCountMax();
+  const current = Math.max(min, Math.min(max, STATE.numQuestions));
+  STATE.numQuestions = current;
+  const available = availableQuestionCount();
+  const help = STATE.mode === 'team'
+    ? `Slide to set the exact number. Maximum is based on ${available} available questions and ${STATE.teams.length} teams.`
+    : `Slide to set the exact number. Maximum: ${available} available questions in the selected JSON pack(s).`;
+  return `
+    <div class="setup-block">
+      <h3><span class="badge">${n}</span>How many ${suffix}?</h3>
+      <div class="qcount-wrap" id="qcountControl">
+        <div class="qcount-readout">
+          <span class="num" id="qcountValue">${current}</span>
+          <span class="label">${suffix}</span>
+        </div>
+        <div class="qcount-slider-row">
+          <span class="minmax">${min}</span>
+          <input class="qcount-slider" id="qcountSlider" type="range" min="${min}" max="${max}" step="1" value="${current}" aria-label="Number of ${suffix}">
+          <span class="minmax" id="qcountMax">${max}</span>
+        </div>
+        <div class="qcount-help" id="qcountHelp">${help}</div>
+      </div>
+    </div>
+  `;
+}
+function bindCommonSetup(){
+  $$('#packChips .chip').forEach(c => c.addEventListener('click', () => {
+    const id = c.dataset.pack;
+    const i = STATE.selectedPackIds.indexOf(id);
+    if (i>=0) STATE.selectedPackIds.splice(i, 1);
+    else STATE.selectedPackIds.push(id);
+    c.classList.toggle('on');
+    updateMaterialRangeControl();
+  }));
+  const useAll = $('#materialUseAll');
+  const fromEl = $('#materialFrom');
+  const toEl = $('#materialTo');
+  if (useAll){
+    useAll.addEventListener('change', () => {
+      STATE.materialRange.useAll = useAll.checked;
+      updateMaterialRangeControl();
+    });
+  }
+  function commitMaterialRange(){
+    const info = syncMaterialRange();
+    if (!info) return;
+    STATE.materialRange.useAll = false;
+    STATE.materialRange.from = Number(fromEl ? fromEl.value : info.min);
+    STATE.materialRange.to = Number(toEl ? toEl.value : info.max);
+    syncMaterialRange();
+    updateMaterialRangeControl();
+  }
+  if (fromEl) fromEl.addEventListener('change', commitMaterialRange);
+  if (toEl) toEl.addEventListener('change', commitMaterialRange);
+
+  $$('#exChips .ex-card').forEach(c => c.addEventListener('click', () => {
+    STATE.exTypes = ['findcorrect'];
+    c.classList.add('on');
+    updateQuestionCountControl();
+  }));
+  const qSlider = $('#qcountSlider');
+  const qValue = $('#qcountValue');
+  if (qSlider && qValue){
+    qSlider.addEventListener('input', () => {
+      STATE.numQuestions = Math.max(1, Math.min(+qSlider.max || 1, +qSlider.value));
+      qSlider.value = STATE.numQuestions;
+      qValue.textContent = STATE.numQuestions;
+    });
+  }
+}
+
+/* ---------- GAME ENGINE ---------- */
+function startGame(){
+  STATE.exTypes = ['findcorrect'];
+  const packs = filterPacksByMaterialRange(STATE.packs.filter(p => STATE.selectedPackIds.includes(p.meta.packId)));
+  STATE.numQuestions = Math.max(1, Math.min(questionCountMax(), STATE.numQuestions));
+  // For team mode, total questions = numQuestions * numTeams (so each team gets equal turns)
+  const total = STATE.mode === 'team'
+    ? STATE.numQuestions * STATE.teams.length
+    : STATE.numQuestions;
+  STATE.questions = buildQuestions(packs, total, STATE.exTypes);
+  if (!STATE.questions.length){
+    toast('No Find the correct ones tasks found in the selected range.');
+    return;
+  }
+  STATE.currentIdx = 0;
+  STATE.results = [];
+  STATE.startTime = Date.now();
+  STATE.questionStart = Date.now();
+  startTimer();
+  STATE.revealed = false;
+  STATE.answered = false;
+  STATE.pickedChoice = null;
+  STATE.screen = 'game';
+  render();
+}
+
+function renderGame(){
+  const q = STATE.questions[STATE.currentIdx];
+  if (!q){ STATE.screen = 'results'; render(); return; }
+  const total = STATE.questions.length;
+  const pct = ((STATE.currentIdx) / total) * 100;
+  const elapsed = getTimerElapsed();
+
+  $('#mastheadMeta').innerHTML = STATE.mode === 'team'
+    ? `Team mode · ${STATE.teams.length} teams`
+    : `Solo mode · ${escapeHTML(STATE.player.name)}`;
+
+  $('#app').innerHTML = `
+    <div class="game-bar">
+      <div class="progress" title="${STATE.currentIdx+1} / ${total}">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div>
+      <div class="stat-cluster">
+        <div class="stat"><b>${STATE.currentIdx+1}</b>/${total}</div>
+        ${ STATE.mode==='solo'
+            ? `<div class="stat">Score<b>${currentScore()}</b></div>`
+            : ``}
+        <div class="stat">Time<b id="liveTimer">${fmtMs(elapsed)}</b></div>
+        <button class="btn btn-quiet" id="btnQuit">Quit</button>
+      </div>
+    </div>
+
+    ${ STATE.mode==='team' ? renderTeamScoreboard() : '' }
+    ${ STATE.mode==='team' ? `<div class="now-playing">Now playing: <b>${escapeHTML(currentTeam().name)}</b></div>` : '' }
+
+    <div id="qcard"></div>
+  `;
+  $('#btnQuit').addEventListener('click', () => {
+    if (confirm('Really quit? Your results will be lost.')){ pauseTimer(); STATE.screen='home'; render(); }
+  });
+  renderQuestionCard();
+}
+
+function renderTeamScoreboard(){
+  return `
+    <div class="team-scoreboard">
+      ${STATE.teams.map((t, i) => `
+        <div class="team-tile ${i===STATE.currentTeamIdx?'active':''}">
+          <span class="swatch" style="background:${t.color}"></span>
+          <span class="tname">${escapeHTML(t.name)}</span>
+          <span class="tscore">${t.score}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function currentScore(){
+  return STATE.results.filter(r => r.correct).length;
+}
+function currentTeam(){ return STATE.teams[STATE.currentTeamIdx]; }
+
+/* ---------- LIVE TIMER ---------- */
+function getTimerElapsed(){
+  return STATE.timerElapsedMs + (STATE.timerRunning ? Date.now() - STATE.timerLastStarted : 0);
+}
+function updateTimerDisplay(){
+  const el = $('#liveTimer');
+  if (el) el.textContent = fmtMs(getTimerElapsed());
+}
+function startTimer(){
+  stopTimerInterval();
+  STATE.timerElapsedMs = 0;
+  STATE.timerLastStarted = Date.now();
+  STATE.timerRunning = true;
+  STATE.timerInterval = setInterval(updateTimerDisplay, 250);
+  updateTimerDisplay();
+}
+function pauseTimer(){
+  if (!STATE.timerRunning) return;
+  STATE.timerElapsedMs = getTimerElapsed();
+  STATE.timerRunning = false;
+  stopTimerInterval();
+  updateTimerDisplay();
+}
+function resumeTimer(){
+  if (STATE.timerRunning) return;
+  STATE.timerLastStarted = Date.now();
+  STATE.timerRunning = true;
+  stopTimerInterval();
+  STATE.timerInterval = setInterval(updateTimerDisplay, 250);
+  updateTimerDisplay();
+}
+function stopTimerInterval(){
+  if (STATE.timerInterval){
+    clearInterval(STATE.timerInterval);
+    STATE.timerInterval = null;
+  }
+}
+
+function renderQuestionCard(){
+  const q = STATE.questions[STATE.currentIdx];
+  STATE.questionStart = Date.now();
+  resumeTimer();
+  STATE.revealed = false;
+  STATE.answered = false;
+  STATE.pickedChoice = null;
+
+  const sentenceHTML = renderSentenceHTML(q.parsed.tokens, {});
+  const note = q.fromNote ? `<div class="ex-prompt">⤷ related rule</div>` : '';
+
+  if (q.exType === 'fillgap'){
+    $('#qcard').innerHTML = `
+      <article class="qcard">
+        <div class="topic"><span class="dot"></span>${escapeHTML(q.point.topic)} · ${q.point.section}</div>
+        ${note}
+        <div class="sentence" id="sentenceLine">${sentenceHTML}</div>
+        <div class="sentence-hu">${escapeHTML(q.ex.hu)}</div>
+        ${ STATE.mode === 'team'
+          ? teamTeacherActionsHTML()
+          : `<div class="answer-area">
+              <input type="text" class="gap-input" id="gapInput" placeholder="What's missing?" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="btn btn-primary" id="submitAns">Check</button>
+            </div>
+            <div class="q-actions">
+              <button class="btn btn-reveal" id="btnReveal">📖 REVEAL — rule</button>
+              <div class="spacer"></div>
+              <button class="btn btn-quiet" id="skipQ">Skip ›</button>
+            </div>` }
+      </article>
+    `;
+    if (STATE.mode === 'team'){
+      bindTeamTeacherControls();
+    } else {
+      const inp = $('#gapInput');
+      setTimeout(()=> inp.focus(), 40);
+      inp.addEventListener('input', () => {
+        if (!STATE.answered && inp.value.length > 0) pauseTimer();
+      });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter'){ e.preventDefault(); checkFillgap(); }
+      });
+      $('#submitAns').addEventListener('click', checkFillgap);
+      $('#skipQ').addEventListener('click', skipQuestion);
+      $('#btnReveal').addEventListener('click', toggleReveal);
+    }
+  }
+  else if (q.exType === 'multichoice' || q.exType === 'spottrap'){
+    // build choices from FIRST gap's answer + distractors
+    const firstGapIdx = q.parsed.tokens.findIndex(t => t.type==='gap');
+    const firstGap = q.parsed.tokens[firstGapIdx];
+    const correct = firstGap.value;
+    let distractors = distractorsFor(correct, firstGap, q.point, q);
+    if (q.exType === 'spottrap'){
+      // Use only context-fitted traps. Raw warning phrases can contain words already visible
+      // in the sentence or phrases that do not fit the actual gap (e.g. "nothing else than"
+      // when the visible stem already contains "nothing", or "outlook in" for a noun gap).
+      const traps = (q.point.warnings || [])
+        .filter(w => w && w.wrongChoice && !w.acceptableButLessRecommended)
+        .map(w => stripVisibleContextFromTrap(w.wrongChoice, correct, q))
+        .filter(t => isUsefulDistractorForQuestion(t, correct, q));
+      distractors = uniqueByNormalized([...traps, ...distractors]).slice(0, 3);
+    }
+    // Keep choices unique after normalisation, and never allow the same answer/trap to appear twice.
+    let choices = uniqueByNormalized([correct, ...distractors]);
+    if (choices.length < 4){
+      const fallback = distractorsFor(correct, firstGap, null, q);
+      choices = uniqueByNormalized([...choices, ...fallback]);
+    }
+    choices = shuffle(choices).slice(0, 4);
+    q._mcChoices = choices;
+    q._mcCorrect = correct;
+
+    $('#qcard').innerHTML = `
+      <article class="qcard">
+        <div class="topic"><span class="dot"></span>${escapeHTML(q.point.topic)} · ${q.point.section}</div>
+        ${note}
+        <div class="ex-prompt">${q.exType === 'spottrap' ? 'Spot the Hungarian trap.' : 'What goes in the gap?'}</div>
+        <div class="sentence">${sentenceHTML}</div>
+        <div class="sentence-hu">${escapeHTML(q.ex.hu)}</div>
+        <div class="choices" id="mcChoices">
+          ${choices.map((c, i) => `
+            <button class="choice ${c===''?'empty':''}" data-c="${escapeHTML(c)}">
+              <span class="key">${String.fromCharCode(65+i)}</span>
+              <span>${c===''?'nothing (needed here)':escapeHTML(c)}</span>
+            </button>
+          `).join('')}
+        </div>
+        ${ STATE.mode === 'team'
+          ? teamTeacherActionsHTML()
+          : `<div class="q-actions">
+              <button class="btn btn-reveal" id="btnReveal">📖 REVEAL — rule</button>
+              <div class="spacer"></div>
+              <button class="btn btn-quiet" id="skipQ">Skip ›</button>
+            </div>` }
+      </article>
+    `;
+    if (STATE.mode === 'team'){
+      $$('#mcChoices .choice').forEach(b => b.classList.add('disabled'));
+      bindTeamTeacherControls();
+    } else {
+      $$('#mcChoices .choice').forEach(b => b.addEventListener('click', () => {
+        if (STATE.answered) return;
+        checkMultichoice(b);
+      }));
+      document.onkeydown = (e) => {
+        if (STATE.answered) return;
+        const k = e.key.toUpperCase();
+        if (['A','B','C','D'].includes(k)){
+          const idx = k.charCodeAt(0) - 65;
+          const btn = $$('#mcChoices .choice')[idx];
+          if (btn) checkMultichoice(btn);
+        }
+      };
+      $('#skipQ').addEventListener('click', skipQuestion);
+      $('#btnReveal').addEventListener('click', toggleReveal);
+    }
+  }
+  else if (q.exType === 'samediff'){
+    const choices = [
+      ['both', 'Both correct'],
+      ['a', 'Only A is correct'],
+      ['b', 'Only B is correct'],
+      ['neither', 'Both wrong'],
+    ];
+    q._sameDiffCorrect = q.contrast.correctKey;
+
+    $('#qcard').innerHTML = `
+      <article class="qcard">
+        <div class="topic"><span class="dot"></span>${escapeHTML(q.point.topic)} · ${q.point.section}</div>
+        <div class="ex-prompt">Same or different? Compare the two patterns.</div>
+        <div class="sentence" style="font-size:1.28rem"><b>A)</b> ${escapeHTML(q.contrast.a)}</div>
+        <div class="sentence-hu">${escapeHTML(q.contrast.huA)}</div>
+        <div class="sentence" style="font-size:1.28rem; margin-top:18px"><b>B)</b> ${escapeHTML(q.contrast.b)}</div>
+        <div class="sentence-hu">${escapeHTML(q.contrast.huB)}</div>
+        <div class="choices" id="mcChoices">
+          ${choices.map((pair, i) => `
+            <button class="choice" data-c="${pair[0]}">
+              <span class="key">${String.fromCharCode(65+i)}</span>
+              <span>${pair[1]}</span>
+            </button>
+          `).join('')}
+        </div>
+        ${ STATE.mode === 'team'
+          ? teamTeacherActionsHTML()
+          : `<div class="q-actions">
+              <button class="btn btn-reveal" id="btnReveal">📖 REVEAL — rule</button>
+              <div class="spacer"></div>
+              <button class="btn btn-quiet" id="skipQ">Skip ›</button>
+            </div>` }
+      </article>
+    `;
+    if (STATE.mode === 'team'){
+      $$('#mcChoices .choice').forEach(b => b.classList.add('disabled'));
+      bindTeamTeacherControls();
+    } else {
+      $$('#mcChoices .choice').forEach(b => b.addEventListener('click', () => {
+        if (STATE.answered) return;
+        checkSameDifferent(b);
+      }));
+      document.onkeydown = (e) => {
+        if (STATE.answered) return;
+        const k = e.key.toUpperCase();
+        if (['A','B','C','D'].includes(k)){
+          const idx = k.charCodeAt(0) - 65;
+          const btn = $$('#mcChoices .choice')[idx];
+          if (btn) checkSameDifferent(btn);
+        }
+      };
+      $('#skipQ').addEventListener('click', skipQuestion);
+      $('#btnReveal').addEventListener('click', toggleReveal);
+    }
+  }
+  else if (q.exType === 'findcorrect'){
+    q._findCorrectKeys = q.findCorrect.sentences.filter(x => x.correct).map(x => x.key);
+    $('#qcard').innerHTML = `
+      <article class="qcard">
+        <div class="topic"><span class="dot"></span>${escapeHTML(q.point.topic)} · ${escapeHTML(q.point.section || '')}</div>
+        <div class="ex-prompt">Find the correct ones. Choose all acceptable sentences.</div>
+        <div class="sentence-hu">${escapeHTML(q.findCorrect.instruction || '')}</div>
+        <div class="choices" id="mcChoices">
+          ${q.findCorrect.sentences.map((item) => `
+            <button class="choice" data-c="${escapeHTML(item.key)}">
+              <span class="key">${escapeHTML(item.displayKey)}</span>
+              <span>${escapeHTML(item.text)}</span>
+            </button>
+          `).join('')}
+        </div>
+        ${ STATE.mode === 'team'
+          ? teamTeacherActionsHTML()
+          : `<div class="q-actions">
+              <button class="btn btn-primary" id="checkFindCorrect">Check</button>
+              <button class="btn btn-reveal" id="btnReveal">📖 REVEAL — rule</button>
+              <div class="spacer"></div>
+              <button class="btn btn-quiet" id="skipQ">Skip ›</button>
+            </div>` }
+      </article>
+    `;
+    if (STATE.mode === 'team'){
+      $$('#mcChoices .choice').forEach(b => b.classList.add('disabled'));
+      bindTeamTeacherControls();
+    } else {
+      q._findSelected = new Set();
+      $$('#mcChoices .choice').forEach(b => b.addEventListener('click', () => {
+        if (STATE.answered) return;
+        pauseTimer();
+        const key = b.dataset.c;
+        if (q._findSelected.has(key)){
+          q._findSelected.delete(key);
+          b.classList.remove('selected','picked');
+        } else {
+          q._findSelected.add(key);
+          b.classList.add('selected','picked');
+        }
+      }));
+      $('#checkFindCorrect').addEventListener('click', checkFindCorrect);
+      $('#skipQ').addEventListener('click', skipQuestion);
+      $('#btnReveal').addEventListener('click', toggleReveal);
+    }
+  }
+}
+
+
+/* ---------- TEAM MODE TEACHER CONTROLS ---------- */
+function teamTeacherActionsHTML(){
+  return `
+    <div class="q-actions">
+      <span class="muted" style="font-family:var(--serif); font-style:italic">Team answers orally. Teacher decides.</span>
+      <button class="btn btn-primary" id="teamCorrect">✓ Correct</button>
+      <button class="btn btn-danger" id="teamWrong">✕ Wrong</button>
+      <button class="btn btn-reveal" id="btnReveal">📖 REVEAL — rule</button>
+      <div class="spacer"></div>
+      <button class="btn btn-quiet" id="skipQ">Skip ›</button>
+    </div>
+  `;
+}
+function bindTeamTeacherControls(){
+  const okBtn = $('#teamCorrect');
+  const noBtn = $('#teamWrong');
+  if (okBtn) okBtn.addEventListener('click', () => teacherDecision(true));
+  if (noBtn) noBtn.addEventListener('click', () => teacherDecision(false));
+  const skip = $('#skipQ');
+  if (skip) skip.addEventListener('click', skipQuestion);
+  const reveal = $('#btnReveal');
+  if (reveal) reveal.addEventListener('click', toggleReveal);
+}
+function teacherDecision(ok){
+  if (STATE.answered) return;
+  pauseTimer();
+  const q = STATE.questions[STATE.currentIdx];
+  if ((q.exType === 'multichoice' || q.exType === 'spottrap') && q._mcCorrect != null){
+    $$('#mcChoices .choice').forEach(b => {
+      b.classList.add('disabled');
+      if (b.dataset.c === q._mcCorrect) b.classList.add('right');
+    });
+  }
+  if (q.exType === 'samediff' && q._sameDiffCorrect != null){
+    $$('#mcChoices .choice').forEach(b => {
+      b.classList.add('disabled');
+      if (b.dataset.c === q._sameDiffCorrect) b.classList.add('right');
+    });
+  }
+  if (q.exType === 'findcorrect' && q._findCorrectKeys){
+    $$('#mcChoices .choice').forEach(b => {
+      b.classList.add('disabled');
+      if (q._findCorrectKeys.includes(b.dataset.c)) b.classList.add('right');
+    });
+  }
+  recordResult(ok, [ok ? '(teacher: correct)' : '(teacher: wrong)'], false);
+  showFeedback(ok, [ok ? '(teacher: correct)' : '(teacher: wrong)']);
+}
+
+/* ---------- ANSWER CHECKING ---------- */
+function normalizeAnswer(s){
+  return (s||'').trim().toLowerCase().replace(/[.,!?;:]+$/, '').replace(/\s+/g,' ');
+}
+
+function uniqueByNormalized(arr){
+  const seen = new Set();
+  const out = [];
+  (arr || []).forEach(x => {
+    const raw = String(x == null ? '' : x);
+    const key = normalizeAnswer(raw);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    out.push(raw);
+  });
+  return out;
+}
+
+function acceptedAnswersForQuestion(q){
+  const base = (q.parsed && q.parsed.answers ? q.parsed.answers : []).join(' ');
+  let accepted = [base];
+  const ex = q.ex || {};
+  ['acceptedAnswers','acceptableAnswers','alternatives','alsoAccept'].forEach(k => {
+    if (Array.isArray(ex[k])) accepted = accepted.concat(ex[k]);
+    else if (typeof ex[k] === 'string') accepted.push(ex[k]);
+  });
+  // Source 2 TT-85 says not too / not so are acceptable, but not very is much more usual.
+  // Therefore typed gap answers should accept both the source example and the recommended form.
+  if (q.point && q.point.id === 'TT85-1'){
+    if (normalizeAnswer(base) === 'too' || normalizeAnswer(base) === 'so') accepted.push('very');
+  }
+  return uniqueByNormalized(accepted);
+}
+
+function checkFillgap(){
+  if (STATE.answered) return;
+  pauseTimer();
+  const q = STATE.questions[STATE.currentIdx];
+  const input = $('#gapInput').value;
+  // Compare to FIRST gap only (for prototype). If user types multiple words separated by space we'll match against joined answer.
+  const accepted = acceptedAnswersForQuestion(q);
+  const ok = accepted.some(a => normalizeAnswer(input) === normalizeAnswer(a));
+  recordResult(ok, [input], false);
+  showFeedback(ok, [input]);
+}
+function checkMultichoice(btn){
+  if (STATE.answered) return;
+  pauseTimer();
+  const q = STATE.questions[STATE.currentIdx];
+  const choice = btn.dataset.c;
+  STATE.pickedChoice = choice;
+  const accepted = acceptedAnswersForQuestion(q);
+  const ok = accepted.some(a => normalizeAnswer(choice) === normalizeAnswer(a)) || normalizeAnswer(choice) === normalizeAnswer(q._mcCorrect);
+  // mark visually
+  $$('#mcChoices .choice').forEach(b => {
+    b.classList.add('disabled');
+    if (b === btn) b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok && b.dataset.c === q._mcCorrect) b.classList.add('right');
+  });
+  recordResult(ok, [choice], false);
+  showFeedback(ok, [choice], { delay: 350 });
+}
+function checkSameDifferent(btn){
+  if (STATE.answered) return;
+  pauseTimer();
+  const q = STATE.questions[STATE.currentIdx];
+  const choice = btn.dataset.c;
+  const ok = choice === q._sameDiffCorrect;
+  $$('#mcChoices .choice').forEach(b => {
+    b.classList.add('disabled');
+    if (b === btn) b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok && b.dataset.c === q._sameDiffCorrect) b.classList.add('right');
+  });
+  recordResult(ok, [choice], false);
+  showFeedback(ok, [choice], { delay: 350 });
+}
+function checkFindCorrect(){
+  if (STATE.answered) return;
+  pauseTimer();
+  const q = STATE.questions[STATE.currentIdx];
+  const selected = Array.from(q._findSelected || []);
+  const correct = q._findCorrectKeys || [];
+  const ok = selected.length === correct.length && correct.every(k => selected.includes(k));
+  $$('#mcChoices .choice').forEach(b => {
+    b.classList.add('disabled');
+    const isCorrect = correct.includes(b.dataset.c);
+    const isSelected = selected.includes(b.dataset.c);
+    if (isCorrect) b.classList.add('right');
+    if (isSelected && !isCorrect) b.classList.add('wrong');
+  });
+  const labels = q.findCorrect.sentences.filter(x => selected.includes(x.key)).map(x => x.text);
+  recordResult(ok, labels.length ? labels : ['(nothing selected)'], false);
+  showFeedback(ok, labels, { delay: 350 });
+}
+
+function skipQuestion(){
+  if (STATE.answered) return;
+  pauseTimer();
+  recordResult(false, ['(skip)'], false);
+  showFeedback(false, ['(skipped)']);
+}
+
+function recordResult(correct, given, alreadyRevealed){
+  const q = STATE.questions[STATE.currentIdx];
+  const time = Date.now() - STATE.questionStart;
+  const revealed = STATE.revealed || alreadyRevealed;
+  let points = 0;
+  if (correct){
+    if (STATE.mode === 'team'){
+      // In Team mode the teacher's Correct/Wrong decision is final.
+      // Revealing the answer/rule must not reduce or decide the score.
+      points = 2;
+      currentTeam().score += points;
+    } else {
+      points = revealed ? 1 : 2;       // half points if revealed in Solo mode
+    }
+  }
+  STATE.results.push({
+    question: q, correct, given, revealed, time, points,
+    teamIdx: STATE.mode==='team' ? STATE.currentTeamIdx : null,
+  });
+  STATE.answered = true;
+}
+
+function showFeedback(ok, given, opts={}){
+  const delay = opts.delay || 0;
+  // sound + animation
+  setTimeout(()=>{
+    const card = $('#qcard .qcard');
+    if (card){
+      card.classList.add(ok ? 'flash-ok' : 'flash-no');
+    }
+    ok ? Audio_.correct() : Audio_.wrong();
+  }, delay);
+
+  setTimeout(()=>{
+    const q = STATE.questions[STATE.currentIdx];
+    const card = $('#qcard .qcard');
+    // Inline feedback inside the card
+    const tag = ok
+      ? `<span class="feedback-tag ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Correct!</span>`
+      : `<span class="feedback-tag no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Not quite</span>`;
+    // Show the corrected sentence
+    const corrected = `<div class="mt-2 ex-prompt">The correct sentence:</div>
+      <div class="sentence">${renderSentenceHTML(q.parsed.tokens, { showAns:true })}</div>`;
+
+    // Auto-reveal rule if wrong
+    let revealHTML = '';
+    if (!ok && !STATE.revealed){
+      STATE.revealed = true;
+      revealHTML = revealPanelHTML(q);
+    }
+
+    const inputArea = card.querySelector('.answer-area');
+    if (inputArea) inputArea.remove();
+    const choices = card.querySelector('.choices');
+
+    // Replace the action row with feedback + Next
+    const actions = card.querySelector('.q-actions');
+    actions.innerHTML = `
+      ${tag}
+      ${ !STATE.revealed
+          ? `<button class="btn btn-reveal" id="btnReveal">📖 REVEAL — rule</button>`
+          : '' }
+      <div class="spacer"></div>
+      <button class="btn btn-primary" id="nextQ">Next ▸</button>
+    `;
+    if (q.exType === 'samediff'){
+      const pairHTML = `<div class="mt-2 ex-prompt">Correct contrast:</div>
+        <div class="sentence" style="font-size:1.15rem"><b>A)</b> ${escapeHTML(q.contrast.aCorrect)}</div>
+        <div class="sentence" style="font-size:1.15rem"><b>B)</b> ${escapeHTML(q.contrast.bCorrect)}</div>`;
+      actions.insertAdjacentHTML('beforebegin', pairHTML);
+    }
+    else if (q.exType === 'findcorrect'){
+      actions.insertAdjacentHTML('beforebegin', findCorrectAnswerHTML(q));
+    }
+    else if (corrected && !choices){
+      // for fillgap we don't have choices, so append corrected
+      actions.insertAdjacentHTML('beforebegin', corrected);
+    }
+    if (revealHTML){
+      actions.insertAdjacentHTML('beforebegin', revealHTML);
+    }
+    if (!STATE.revealed){
+      $('#btnReveal').addEventListener('click', toggleReveal);
+    }
+    $('#nextQ').addEventListener('click', nextQuestion);
+    $('#nextQ').focus();
+    document.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); nextQuestion(); }
+    };
+  }, delay + 220);
+}
+
+function nextQuestion(){
+  document.onkeydown = null;
+  resumeTimer();
+  STATE.currentIdx++;
+  // rotate team in team mode
+  if (STATE.mode === 'team' && STATE.currentIdx < STATE.questions.length){
+    STATE.currentTeamIdx = (STATE.currentTeamIdx + 1) % STATE.teams.length;
+    Audio_.turn();
+  }
+  if (STATE.currentIdx >= STATE.questions.length){
+    pauseTimer();
+    Audio_.finish();
+    STATE.screen = 'results';
+    render();
+  } else {
+    renderGame();
+  }
+}
+
+function toggleReveal(){
+  if (STATE.revealed) return;
+  STATE.revealed = true;
+  Audio_.reveal();
+  const q = STATE.questions[STATE.currentIdx];
+  const card = $('#qcard .qcard');
+  const actions = card.querySelector('.q-actions');
+  actions.insertAdjacentHTML('beforebegin', revealPanelHTML(q));
+
+  // SURGICAL FIX: in Team mode, Reveal is only information for the teacher.
+  // It must NOT record the result or prevent the teacher from awarding points.
+  if (STATE.mode === 'team' && !STATE.answered){
+    pauseTimer();
+    revealForTeacherOnly(q, card, actions);
+    return;
+  }
+
+  // SURGICAL FIX: in Solo mode, if the student reveals the rule BEFORE answering,
+  // the question becomes review-only and cannot award points afterwards.
+  if (!STATE.answered){
+    pauseTimer();
+    lockQuestionAfterReveal(q, card, actions);
+    return;
+  }
+
+  const btnRev = card.querySelector('#btnReveal');
+  if (btnRev) btnRev.remove();
+}
+
+function revealForTeacherOnly(q, card, actions){
+  const btnRev = card.querySelector('#btnReveal');
+  if (btnRev) btnRev.remove();
+
+  if (q.exType === 'findcorrect'){
+    actions.insertAdjacentHTML('beforebegin', findCorrectAnswerHTML(q));
+    $$('#mcChoices .choice', card).forEach(b => {
+      if ((q._findCorrectKeys || []).includes(b.dataset.c)) b.classList.add('right');
+    });
+  } else if (q.exType === 'samediff'){
+    const pairHTML = `<div class="mt-2 ex-prompt">Correct contrast:</div>
+      <div class="sentence" style="font-size:1.15rem"><b>A)</b> ${escapeHTML(q.contrast.aCorrect)}</div>
+      <div class="sentence" style="font-size:1.15rem"><b>B)</b> ${escapeHTML(q.contrast.bCorrect)}</div>`;
+    actions.insertAdjacentHTML('beforebegin', pairHTML);
+    $$('#mcChoices .choice', card).forEach(b => {
+      if (b.dataset.c === q._sameDiffCorrect) b.classList.add('right');
+    });
+  } else {
+    const corrected = `<div class="mt-2 ex-prompt">The correct sentence:</div>
+      <div class="sentence">${renderSentenceHTML(q.parsed.tokens, { showAns:true })}</div>`;
+    actions.insertAdjacentHTML('beforebegin', corrected);
+    $$('#mcChoices .choice', card).forEach(b => {
+      if (b.dataset.c === q._mcCorrect) b.classList.add('right');
+    });
+  }
+
+  const note = actions.querySelector('.muted');
+  if (note) note.textContent = 'Answer revealed. Teacher still decides.';
+}
+
+function lockQuestionAfterReveal(q, card, actions){
+  // Record the item immediately as revealed/unscored.
+  // This prevents typing/clicking the correct answer after Reveal and still earning points.
+  recordResult(false, ['(revealed)'], true);
+
+  // Disable any answer controls that are still visible.
+  const inp = card.querySelector('#gapInput');
+  if (inp) inp.disabled = true;
+  const submit = card.querySelector('#submitAns');
+  if (submit) submit.disabled = true;
+  $$('#mcChoices .choice', card).forEach(b => b.classList.add('disabled'));
+
+  // Show the correct sentence / contrast, but do not play the wrong-answer feedback animation.
+  if (q.exType === 'findcorrect'){
+    actions.insertAdjacentHTML('beforebegin', findCorrectAnswerHTML(q));
+    $$('#mcChoices .choice', card).forEach(b => {
+      if ((q._findCorrectKeys || []).includes(b.dataset.c)) b.classList.add('right');
+    });
+  } else if (q.exType === 'samediff'){
+    const pairHTML = `<div class="mt-2 ex-prompt">Correct contrast:</div>
+      <div class="sentence" style="font-size:1.15rem"><b>A)</b> ${escapeHTML(q.contrast.aCorrect)}</div>
+      <div class="sentence" style="font-size:1.15rem"><b>B)</b> ${escapeHTML(q.contrast.bCorrect)}</div>`;
+    actions.insertAdjacentHTML('beforebegin', pairHTML);
+  } else {
+    const corrected = `<div class="mt-2 ex-prompt">The correct sentence:</div>
+      <div class="sentence">${renderSentenceHTML(q.parsed.tokens, { showAns:true })}</div>`;
+    actions.insertAdjacentHTML('beforebegin', corrected);
+  }
+
+  actions.innerHTML = `
+    <span class="feedback-tag no">Revealed — no point</span>
+    <div class="spacer"></div>
+    <button class="btn btn-primary" id="nextQ">Next ▸</button>
+  `;
+  $('#nextQ').addEventListener('click', nextQuestion);
+  $('#nextQ').focus();
+  document.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); nextQuestion(); }
+  };
+}
+
+function findCorrectAnswerHTML(q){
+  const items = (q.findCorrect && q.findCorrect.sentences) || [];
+  const correct = items.filter(x => x.correct).map(x => `<div class="sentence" style="font-size:1.05rem">✓ ${escapeHTML(x.text)}</div>`).join('');
+  return `<div class="mt-2 ex-prompt">Correct sentence(s):</div>${correct || '<div class="muted">No correct sentence data found.</div>'}`;
+}
+
+function revealPanelHTML(q){
+  const p = q.point;
+  const expl = (p.explanation && (p.explanation.hu || p.explanation.en)) || '';
+  const explEn = (p.explanation && p.explanation.en) || '';
+  const explHu = (p.explanation && p.explanation.hu) || '';
+  const pattern = p.pattern ? `<div class="pattern">${escapeHTML(p.pattern)}</div>` : '';
+  const trans   = p.translation ? `<div class="mt-1 muted" style="font-family:var(--serif); font-style:italic">${escapeHTML(p.translation)}</div>` : '';
+
+  let warningHTML = '';
+  const warningItems = (p.warnings || []).filter(Boolean);
+  const trapChoices = uniqueByNormalized(warningItems.filter(w => !w.acceptableButLessRecommended).map(w => (w.wrongChoice || '').trim()).filter(Boolean));
+  if (trapChoices.length){
+    warningHTML += `<div class="warning"><b>⚠ Hungarian traps to avoid:</b> ${trapChoices.map(x => `<span class="codechip">${escapeHTML(x)}</span>`).join(' ')}</div>`;
+  }
+  warningItems.filter(w => !(w.wrongChoice || '').trim()).forEach(w => {
+    const msg = (w.hu || w.en || '').trim();
+    if (msg) warningHTML += `<div class="warning"><b>⚠ Note:</b> ${escapeHTML(msg)}</div>`;
+  });
+
+  let notesHTML = '';
+  if (q.fromNote){
+    notesHTML += `
+      <div class="note">
+        <div class="note-label">Related note from the source</div>
+        <div class="rule">${escapeHTML(q.fromNote.en || '')}</div>
+        <div class="rule-hu">${escapeHTML(q.fromNote.hu || '')}</div>
+      </div>`;
+  }
+
+  return `
+    <div class="reveal">
+      <div class="label">Source rule — Hibaigazító ${p.section} · ${escapeHTML(p.topic)}</div>
+      <div class="rule-hu">${escapeHTML(explHu)}</div>
+      ${explEn ? `<div class="rule mt-1">${escapeHTML(explEn)}</div>` : ''}
+      ${pattern}
+      ${trans}
+      ${warningHTML}
+      ${notesHTML}
+    </div>
+  `;
+}
+
+/* ---------- SCREEN: RESULTS ---------- */
+function renderResults(){
+  const total = STATE.results.length;
+  const right = STATE.results.filter(r => r.correct).length;
+  const elapsed = getTimerElapsed();
+  const pct = total ? Math.round(right/total*100) : 0;
+
+  $('#mastheadMeta').innerHTML = `Results`;
+
+  let podiumHTML = '';
+  if (STATE.mode === 'team'){
+    const sorted = [...STATE.teams].sort((a,b) => b.score - a.score);
+    podiumHTML = `
+      <div class="results-podium">
+        ${sorted.map((t, i) => `
+          <div class="podium-tile ${i===0?'first':''}">
+            <div class="rank">${i===0?'🏆 1.':`${i+1}.`}</div>
+            <div class="tname">${escapeHTML(t.name)}</div>
+            <div class="tscore">${t.score}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  const wrongs = STATE.results.filter(r => !r.correct);
+  let mistakeHTML = '';
+  if (wrongs.length){
+    mistakeHTML = `
+      <div class="mistake-journal">
+        <h3>Mistake journal — worth reviewing</h3>
+        ${wrongs.map(r => {
+          const q = r.question;
+          return `
+          <div class="mistake-item">
+            <span class="topic">${escapeHTML(q.point.section)} · ${escapeHTML(q.point.topic)}</span>
+            <div class="sent">${renderSentenceHTML(q.parsed.tokens, { showAns:true })}</div>
+            <div class="muted" style="font-family:var(--serif); font-style:italic">${escapeHTML(q.ex.hu)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  $('#app').innerHTML = `
+    <div class="results-hero">
+      <div class="eyebrow">Practice complete</div>
+      ${ STATE.mode==='solo'
+          ? `<h1 style="margin-top:8px">${escapeHTML(STATE.player.name)}, you're done!</h1>
+             <div style="margin-top:18px">
+               <span class="score-big">${right}</span><span class="score-of">/${total}</span>
+             </div>
+             <div class="results-meta">
+               <div class="stat">Accuracy<b>${pct}%</b></div>
+               <div class="stat">Time<b>${fmtMsLong(elapsed)}</b></div>
+               <div class="stat">Mistakes<b>${total-right}</b></div>
+             </div>`
+          : `<h1 style="margin-top:8px">Battle over!</h1>
+             ${podiumHTML}
+             <div class="results-meta">
+               <div class="stat">Questions per team<b>${total/STATE.teams.length}</b></div>
+               <div class="stat">Time<b>${fmtMsLong(elapsed)}</b></div>
+             </div>`
+      }
+    </div>
+
+    ${mistakeHTML}
+
+    <div class="row mt-4" style="justify-content:center">
+      ${ wrongs.length ? `<button class="btn btn-ghost" id="rePractice">Practice mistakes again (${wrongs.length})</button>` : '' }
+      <button class="btn btn-ghost" id="downloadPerformance">Download performance JSON</button>
+      <button class="btn btn-primary" id="rePlay">New round</button>
+      <button class="btn btn-quiet" id="home">Home</button>
+    </div>
+  `;
+  $('#downloadPerformance').addEventListener('click', downloadPerformanceJSON);
+  $('#rePlay').addEventListener('click', () => {
+    STATE.screen = STATE.mode === 'solo' ? 'setupSolo' : 'setupTeam';
+    render();
+  });
+  $('#home').addEventListener('click', () => { pauseTimer(); STATE.screen = 'home'; render(); });
+  const rp = $('#rePractice');
+  if (rp) rp.addEventListener('click', () => {
+    // build new session from only the missed items
+    STATE.questions = wrongs.map(r => makeQuestion({ ex: r.question.ex, fromNote: r.question.fromNote, point: r.question.point }, r.question.exType));
+    STATE.currentIdx = 0;
+    STATE.results = [];
+    STATE.startTime = Date.now();
+    startTimer();
+    if (STATE.mode==='team') { STATE.teams.forEach(t=>t.score=0); STATE.currentTeamIdx = 0; }
+    STATE.screen = 'game';
+    render();
+  });
+}
+
+/* ---------- PERFORMANCE JSON EXPORT ---------- */
+function safeFilePart(s){
+  return String(s || 'student')
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40) || 'student';
+}
+
+function pctNum(part, whole){
+  return whole ? Math.round((part / whole) * 100) : 0;
+}
+
+function medianNumber(arr){
+  const nums = (arr || []).filter(n => Number.isFinite(n)).sort((a,b) => a-b);
+  if (!nums.length) return 0;
+  const mid = Math.floor(nums.length / 2);
+  return nums.length % 2 ? nums[mid] : Math.round((nums[mid-1] + nums[mid]) / 2);
+}
+
+function explanationExport(p){
+  p = p || {};
+  return {
+    en: (p.explanation && p.explanation.en) || '',
+    hu: (p.explanation && p.explanation.hu) || '',
+    pattern: p.pattern || '',
+    translation: p.translation || '',
+    warnings: (p.warnings || []).map(w => ({
+      wrongChoice: w.wrongChoice || '',
+      en: w.en || '',
+      hu: w.hu || '',
+      acceptableButLessRecommended: !!w.acceptableButLessRecommended
+    }))
+  };
+}
+
+function findCorrectOptionAnalysis(q, selectedTexts){
+  const items = (q.findCorrect && q.findCorrect.sentences) || [];
+  const selectedNorms = new Set((selectedTexts || []).map(normalizeAnswer));
+  return items.map(item => {
+    const selected = selectedNorms.has(normalizeAnswer(item.text || ''));
+    let status = 'not_selected';
+    if (selected && item.correct) status = 'correctly_selected';
+    else if (selected && !item.correct) status = 'wrongly_selected';
+    else if (!selected && item.correct) status = 'missed_correct';
+    else if (!selected && !item.correct) status = 'correctly_rejected';
+    return {
+      label: item.displayKey || '',
+      key: item.key || '',
+      text: item.text || '',
+      correct: !!item.correct,
+      selected,
+      status,
+      note: item.note || '',
+      translationHu: item.hu || ''
+    };
+  });
+}
+
+function performanceQuestionSummary(r, i){
+  const q = r.question || {};
+  const p = q.point || {};
+  const selectedTexts = (r.given || []).filter(x => !/^\(/.test(String(x || '')));
+  const optionAnalysis = q.exType === 'findcorrect' ? findCorrectOptionAnalysis(q, selectedTexts) : [];
+  const correctSentences = optionAnalysis.filter(x => x.correct).map(x => x.text);
+  const selectedCorrectly = optionAnalysis.filter(x => x.status === 'correctly_selected').map(x => x.text);
+  const missedCorrect = optionAnalysis.filter(x => x.status === 'missed_correct').map(x => x.text);
+  const wronglySelected = optionAnalysis.filter(x => x.status === 'wrongly_selected').map(x => x.text);
+  const correctlyRejected = optionAnalysis.filter(x => x.status === 'correctly_rejected').map(x => x.text);
+  const issueNo = p.issueNo ?? itemIssueNo(p) ?? null;
+
+  return {
+    number: i + 1,
+    exerciseType: q.exType || 'findcorrect',
+    source: {
+      section: p.section || '',
+      issueNo,
+      pointId: p.id || '',
+      topic: p.topic || '',
+      topicHu: p.topicHu || '',
+      pattern: p.pattern || ''
+    },
+    result: {
+      correct: !!r.correct,
+      points: r.points || 0,
+      maxPoints: 2,
+      revealed: !!r.revealed,
+      skipped: (r.given || []).some(x => String(x).includes('(skip)') || String(x).includes('(skipped)')),
+      timeMs: r.time || 0,
+      time: fmtMs(r.time || 0),
+      given: r.given || [],
+      selectedSentences: selectedTexts
+    },
+    task: q.exType === 'findcorrect'
+      ? {
+          instruction: (q.findCorrect && q.findCorrect.instruction) || '',
+          options: optionAnalysis,
+          correctSentences,
+          selectedCorrectly,
+          missedCorrectSentences: missedCorrect,
+          wronglySelectedSentences: wronglySelected,
+          correctlyRejectedSentences: correctlyRejected
+        }
+      : {
+          sentence: q.ex ? fullSentence(q.ex.en || '') : '',
+          translationHu: q.ex ? (q.ex.hu || '') : '',
+          correctAnswer: q.answer || []
+        },
+    reveal: explanationExport(p),
+    teacherFocus: (!r.correct)
+      ? {
+          issueNo,
+          topic: p.topic || '',
+          problemType: (wronglySelected.length && missedCorrect.length) ? 'wrong choices selected and correct choices missed'
+            : wronglySelected.length ? 'wrong choices selected'
+            : missedCorrect.length ? 'correct choices missed'
+            : (r.revealed ? 'rule revealed before scoring' : 'incorrect or skipped'),
+          missedCorrectSentences: missedCorrect,
+          wronglySelectedSentences: wronglySelected,
+          sourceExplanationHu: (p.explanation && p.explanation.hu) || '',
+          sourceExplanationEn: (p.explanation && p.explanation.en) || ''
+        }
+      : null
+  };
+}
+
+function buildIssueBreakdown(results){
+  const map = new Map();
+  results.forEach(item => {
+    const key = item.source.issueNo !== null && item.source.issueNo !== undefined
+      ? String(item.source.issueNo)
+      : (item.source.section || item.source.topic || 'unknown');
+    if (!map.has(key)){
+      map.set(key, {
+        issueNo: item.source.issueNo,
+        section: item.source.section,
+        topic: item.source.topic,
+        attempted: 0,
+        correct: 0,
+        mistakes: 0,
+        points: 0,
+        maxPoints: 0,
+        timeMs: 0,
+        revealedCount: 0,
+        missedCorrectSentences: [],
+        wronglySelectedSentences: []
+      });
+    }
+    const row = map.get(key);
+    row.attempted++;
+    if (item.result.correct) row.correct++;
+    else row.mistakes++;
+    row.points += item.result.points || 0;
+    row.maxPoints += item.result.maxPoints || 2;
+    row.timeMs += item.result.timeMs || 0;
+    if (item.result.revealed) row.revealedCount++;
+    if (item.task && item.task.missedCorrectSentences) row.missedCorrectSentences.push(...item.task.missedCorrectSentences);
+    if (item.task && item.task.wronglySelectedSentences) row.wronglySelectedSentences.push(...item.task.wronglySelectedSentences);
+  });
+  return Array.from(map.values()).map(row => ({
+    ...row,
+    accuracyPercent: pctNum(row.correct, row.attempted),
+    efficiencyPercent: pctNum(row.points, row.maxPoints),
+    time: fmtMsLong(row.timeMs),
+    averageTimeMs: row.attempted ? Math.round(row.timeMs / row.attempted) : 0,
+    averageTime: fmtMs(row.attempted ? Math.round(row.timeMs / row.attempted) : 0),
+    missedCorrectSentences: uniqueByNormalized(row.missedCorrectSentences),
+    wronglySelectedSentences: uniqueByNormalized(row.wronglySelectedSentences)
+  })).sort((a,b) => {
+    const ai = a.issueNo ?? 999999;
+    const bi = b.issueNo ?? 999999;
+    if (ai !== bi) return ai - bi;
+    return String(a.section).localeCompare(String(b.section));
+  });
+}
+
+function buildMistakeDetails(results){
+  return results
+    .filter(item => !item.result.correct)
+    .map(item => ({
+      questionNumber: item.number,
+      issueNo: item.source.issueNo,
+      section: item.source.section,
+      topic: item.source.topic,
+      timeMs: item.result.timeMs,
+      time: item.result.time,
+      points: item.result.points,
+      revealed: item.result.revealed,
+      skipped: item.result.skipped,
+      selectedSentences: item.result.selectedSentences,
+      correctSentences: item.task.correctSentences || [],
+      missedCorrectSentences: item.task.missedCorrectSentences || [],
+      wronglySelectedSentences: item.task.wronglySelectedSentences || [],
+      allOptions: item.task.options || [],
+      sourceExplanationHu: item.reveal.hu || '',
+      sourceExplanationEn: item.reveal.en || '',
+      pattern: item.reveal.pattern || '',
+      warnings: item.reveal.warnings || []
+    }));
+}
+
+function buildPerformanceReport(){
+  const total = STATE.results.length;
+  const correct = STATE.results.filter(r => r.correct).length;
+  const incorrect = total - correct;
+  const elapsed = getTimerElapsed();
+  const perQuestion = STATE.results.map(performanceQuestionSummary);
+  const mistakeDetails = buildMistakeDetails(perQuestion);
+  const times = perQuestion.map(x => x.result.timeMs || 0);
+  const totalPoints = STATE.mode === 'team'
+    ? STATE.teams.reduce((sum, t) => sum + (t.score || 0), 0)
+    : STATE.results.reduce((sum, r) => sum + (r.points || 0), 0);
+  const maxPossiblePoints = total * 2;
+  const selectedPacks = STATE.packs
+    .filter(p => STATE.selectedPackIds.includes(p.meta.packId))
+    .map(p => ({
+      packId: p.meta.packId,
+      titleEn: p.meta.packTitleEn || '',
+      titleHu: p.meta.packTitleHu || '',
+      totalFindCorrectTasks: ((p.findCorrectTasks||p.findCorrect||p.multiSelectTasks||[]).length)
+    }));
+  const revealedCount = STATE.results.filter(r => r.revealed).length;
+  const skippedCount = perQuestion.filter(x => x.result.skipped).length;
+  const issueBreakdown = buildIssueBreakdown(perQuestion);
+
+  return {
+    app: {
+      name: 'Hibajavító',
+      version: '18.1',
+      exportType: 'detailed-performance-report-json'
+    },
+    exportedAt: new Date().toISOString(),
+    mode: STATE.mode,
+    participant: STATE.mode === 'solo'
+      ? { type: 'solo', name: STATE.player.name || 'Student' }
+      : { type: 'teams', teams: STATE.teams.map(t => ({ name: t.name, score: t.score, color: t.color })) },
+    setup: {
+      selectedPacks,
+      materialRange: {...STATE.materialRange},
+      exerciseTypes: ['findcorrect'],
+      plannedQuestions: STATE.numQuestions,
+      actualQuestions: total
+    },
+    summary: {
+      totalQuestions: total,
+      correctAnswers: correct,
+      incorrectAnswers: incorrect,
+      mistakes: incorrect,
+      skipped: skippedCount,
+      revealed: revealedCount,
+      unrevealed: Math.max(0, total - revealedCount),
+      accuracyPercent: pctNum(correct, total),
+      efficiencyPercent: pctNum(totalPoints, maxPossiblePoints),
+      totalPoints,
+      maxPossiblePoints,
+      totalTimeMs: elapsed,
+      totalTime: fmtMsLong(elapsed),
+      averageTimePerQuestionMs: total ? Math.round(times.reduce((a,b)=>a+b,0) / total) : 0,
+      averageTimePerQuestion: fmtMs(total ? Math.round(times.reduce((a,b)=>a+b,0) / total) : 0),
+      medianTimePerQuestionMs: medianNumber(times),
+      medianTimePerQuestion: fmtMs(medianNumber(times)),
+      fastestQuestionMs: times.length ? Math.min(...times) : 0,
+      fastestQuestion: fmtMs(times.length ? Math.min(...times) : 0),
+      slowestQuestionMs: times.length ? Math.max(...times) : 0,
+      slowestQuestion: fmtMs(times.length ? Math.max(...times) : 0)
+    },
+    teacherOverview: {
+      weakestIssues: issueBreakdown
+        .filter(x => x.mistakes > 0)
+        .sort((a,b) => (b.mistakes - a.mistakes) || (a.accuracyPercent - b.accuracyPercent))
+        .slice(0, 10)
+        .map(x => ({
+          issueNo: x.issueNo,
+          section: x.section,
+          topic: x.topic,
+          attempted: x.attempted,
+          mistakes: x.mistakes,
+          accuracyPercent: x.accuracyPercent,
+          efficiencyPercent: x.efficiencyPercent
+        })),
+      recurringProblemSentences: {
+        missedCorrectSentences: uniqueByNormalized(mistakeDetails.flatMap(x => x.missedCorrectSentences)),
+        wronglySelectedSentences: uniqueByNormalized(mistakeDetails.flatMap(x => x.wronglySelectedSentences))
+      }
+    },
+    issueBreakdown,
+    mistakesDetailed: mistakeDetails,
+    results: perQuestion
+  };
+}
+
+function downloadPerformanceJSON(){
+  const report = buildPerformanceReport();
+  const who = STATE.mode === 'solo'
+    ? safeFilePart(STATE.player.name || 'student')
+    : 'teams';
+  const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g, '-');
+  const filename = `hibajavito-detailed-performance-${who}-${stamp}.json`;
+  const blob = new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Detailed performance JSON downloaded.');
+}
+
+/* ---------- MODALS ---------- */
+function openModal(html){
+  $('#modalMount').innerHTML = `
+    <div class="modal-bg" id="modalBg">
+      <div class="modal" onclick="event.stopPropagation()">${html}</div>
+    </div>`;
+  $('#modalBg').addEventListener('click', closeModal);
+  document.addEventListener('keydown', escClose);
+}
+function closeModal(){ $('#modalMount').innerHTML=''; document.removeEventListener('keydown', escClose); }
+function escClose(e){ if (e.key === 'Escape') closeModal(); }
+
+
+function openColourModal(){
+  const cards = Object.entries(COLOR_SCHEMES).map(([id, scheme]) => `
+    <button class="theme-card ${id === currentSchemeId ? 'on' : ''}" data-theme="${id}">
+      <div class="theme-swatches">${themeSwatches(scheme.vars)}</div>
+      <div class="theme-name">${escapeHTML(scheme.name)}</div>
+      <div class="theme-desc">${escapeHTML(scheme.desc)}</div>
+    </button>
+  `).join('');
+  openModal(`
+    <h2>Colour scheme</h2>
+    <p>Choose a stronger classroom-friendly contrast theme. The original parchment style remains the default.</p>
+    <div class="theme-grid">${cards}</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="resetTheme">Reset to classic</button>
+      <button class="btn btn-primary" onclick="closeModal()">Done</button>
+    </div>
+  `);
+  $$('.theme-card').forEach(card => card.addEventListener('click', () => {
+    Audio_.click();
+    applyColorScheme(card.dataset.theme);
+    openColourModal();
+  }));
+  $('#resetTheme').addEventListener('click', () => {
+    Audio_.click();
+    applyColorScheme('classic');
+    openColourModal();
+  });
+}
+
+function openAboutModal(){
+  const sec = 'style="border-top:1px dashed var(--rule); padding-top:14px"';
+  openModal(`
+    <h2>What is this?</h2>
+    <p><b>Hibajavító</b> is an offline English error-correction trainer for Hungarian learners,
+    built on Dr. László Budai's <em>Angol Hibaigazító</em>. Every exercise comes straight from the
+    source book's numbered issues and points, so the rules and the Hungarian-language traps you'll
+    meet match the printed material.</p>
+
+    <p class="mt-2"><b>Quick start:</b><br>
+    1. Upload a JSON pack (see <em>Manage JSON packs</em> below).<br>
+    2. Start Solo or Team Mode.<br>
+    3. Answer wrong once to see how the rule flashes in automatically.<br>
+    4. Try the 📖 REVEAL button to read the rule any time.</p>
+
+    <div class="mt-3" ${sec}>
+      <h3>Getting started</h3>
+      <p>The app ships with no built-in material — upload at least one <b>JSON pack</b> first
+      (<em>More → Manage JSON packs</em> on the home screen). Once a pack is loaded, Solo Mode and
+      Team Mode become available.</p>
+    </div>
+
+    <div class="mt-3" ${sec}>
+      <h3>Solo Mode</h3>
+      <p>Set up your session on one screen:</p>
+      <p class="mt-1">
+      <b>Your name</b> — shown on the results screen and in the downloaded report.<br>
+      <b>Packs</b> — tap a pack chip to include or exclude it.<br>
+      <b>Issue / point range</b> — if the selected pack(s) carry issue or point numbers, narrow
+      practice to a range, or tick <em>Use all available</em> to skip this.<br>
+      <b>Exercise type</b> — currently only <em>Find the correct ones</em> is active.<br>
+      <b>How many questions</b> — drag the slider; the maximum adjusts to what's actually available
+      in the selected packs and range.</p>
+      <p class="mt-1">Tap <b>Start practice</b>. A progress bar, running score, and a live timer sit
+      at the top of every question.</p>
+    </div>
+
+    <div class="mt-3" ${sec}>
+      <h3>Team Mode — Hot-seat</h3>
+      <p>Same setup as Solo, plus a <b>Teams</b> block: add up to 4 teams, rename any of them, or
+      remove down to a minimum of 2. The question-count slider now sets questions <em>per team</em>
+      — the app deals out an equal number of turns to each.</p>
+      <p class="mt-1">Teams play hot-seat on one shared device. There's nothing to click to answer —
+      <b>the team answers out loud</b>, and the teacher taps <b>✓ Correct</b> or <b>✕ Wrong</b> to
+      score it. Turns rotate automatically after every question; the scoreboard bar shows every
+      team's score and highlights whose turn it is.</p>
+    </div>
+
+    <div class="mt-3" ${sec}>
+      <h3>Playing a question — Find the correct ones</h3>
+      <p>Each question shows a set of sentences built around one grammar point. Tap every sentence
+      you believe is <b>acceptable English</b> — you can select more than one, or none — then tap
+      <b>Check</b>. <b>Skip ›</b> moves on without answering.</p>
+      <p class="mt-1"><b>Scoring:</b> in Solo Mode, getting the whole set exactly right scores
+      2 points; any mistake scores 0 and opens the rule automatically so you can see why. In Team
+      Mode, each ✓ decision from the teacher is worth 2 points to the current team. Skipping always
+      scores 0.</p>
+      <p class="mt-1"><b>📖 REVEAL — rule</b> can be tapped any time. Tapping it <em>before</em>
+      checking your answer ends the question immediately with no points, so you can read the
+      explanation without pressure instead of guessing. Tapping it <em>after</em> you've already
+      answered just opens the explanation for reference — it never changes the score. In Team Mode,
+      Reveal is for the teacher's eyes only; the ✓ / ✕ decision still decides the point.</p>
+      <p class="mt-1">The reveal panel shows the book's rule in Hungarian and English, the
+      underlying pattern, a translation where available, and any ⚠ <b>Hungarian traps to avoid</b>
+      — the mistranslations Hungarian speakers commonly make for that point.</p>
+      <p class="mt-1">Once feedback is showing, press <b>Enter</b> or <b>Space</b> to jump straight
+      to the next question.</p>
+    </div>
+
+    <div class="mt-3" ${sec}>
+      <h3>After you finish</h3>
+      <p>Solo Mode shows your score, accuracy and time, plus a <b>Mistake journal</b> listing every
+      sentence you got wrong with the correction shown. Team Mode shows the final podium ranked by
+      score, with a 🏆 for the winning team.</p>
+      <p class="mt-1"><b>Practice mistakes again</b> — appears whenever there were wrong answers, in
+      either mode; starts a fresh round using only those missed items.<br>
+      <b>Download performance JSON</b> — saves a detailed report of the session (score, timing,
+      per-question results, and a teacher-facing weak-issues breakdown) as a file, in either mode.<br>
+      <b>New round</b> returns to setup with your last packs and range kept; <b>Home</b> returns to
+      the start screen.</p>
+    </div>
+
+    <div class="mt-3" ${sec}>
+      <h3>Settings &amp; extras</h3>
+      <p><b>Manage JSON packs</b> — upload new packs by dragging a file onto the drop area or
+      clicking to browse. Packs are stored locally in this browser only; nothing is sent anywhere.
+      Remove a pack with the ✕ next to it in the list.</p>
+      <p class="mt-1"><b>Colour scheme</b> — choose from a wide range of classroom- and
+      projector-friendly themes, from the default parchment look to high-contrast dark and
+      whiteboard styles. <b>Reset to classic</b> restores the original look.</p>
+      <p class="mt-1">The 🔊 icon in the top-right corner mutes or unmutes the click, correct/wrong,
+      turn-change, reveal, and finish sound effects.</p>
+      <p class="mt-1"><b>Quit</b> (during a session) asks for confirmation, then exits to the home
+      screen and discards that session's progress.</p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+function openPacksModal(){
+  const list = STATE.packs.length ? STATE.packs.map(p => {
+    return `
+      <div class="pack-row">
+        <span class="pname">${escapeHTML(p.meta.packTitleEn || p.meta.packTitleHu || p.meta.packId)}</span>
+        <span class="pcount">${((p.findCorrectTasks||p.findCorrect||p.multiSelectTasks||[]).length)} tasks</span>
+        <button class="pdel" data-del="${escapeHTML(p.meta.packId)}" title="Delete pack">✕</button>
+      </div>
+    `;
+  }).join('') : '<p class="muted">No JSON packs loaded yet. Upload a JSON pack to begin.</p>';
+  openModal(`
+    <h2>JSON packs</h2>
+    <p>Packs hold the points from the source text. Add a new pack by uploading a JSON file.</p>
+    <div class="pack-list">${list}</div>
+    <div class="drop-area" id="dropArea">
+      <b>Drag a JSON file here</b> — or <u>click to pick one</u>.<br>
+      <span class="muted" style="font-size:.85rem">Stored locally on this device (LocalStorage). Nothing is uploaded.</span>
+      <input type="file" id="filePick" accept=".json,application/json" hidden>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal()">Done</button>
+    </div>
+  `);
+  const drop = $('#dropArea'), pick = $('#filePick');
+  drop.addEventListener('click', () => pick.click());
+  pick.addEventListener('change', e => loadJSONFiles(e.target.files));
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hover'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hover'); }));
+  drop.addEventListener('drop', e => loadJSONFiles(e.dataTransfer.files));
+  $$('.pdel').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.del;
+    STATE.packs = STATE.packs.filter(p => p.meta.packId !== id);
+    STATE.selectedPackIds = STATE.selectedPackIds.filter(x => x !== id);
+    if (!STATE.selectedPackIds.length && STATE.packs.length){
+      STATE.selectedPackIds = [STATE.packs[0].meta.packId];
+    }
+    saveStoredPacks(STATE.packs);
+    openPacksModal();
+  }));
+}
+
+function loadJSONFiles(files){
+  const arr = Array.from(files || []);
+  if (!arr.length) return;
+  let added = 0, errs = [];
+  let done = 0;
+  arr.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      done++;
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data.meta || !data.meta.packId || !Array.isArray(data.points)){
+          throw new Error('Invalid structure: missing meta.packId or points array.');
+        }
+        // remove existing with same id
+        STATE.packs = STATE.packs.filter(p => p.meta.packId !== data.meta.packId);
+        STATE.packs.push(data);
+        // Surgical fix: when there is no built-in pack, a newly uploaded JSON must
+        // become selected automatically. Otherwise the question-count slider keeps
+        // max=1 because it has no selected pack to count questions from.
+        if (!STATE.selectedPackIds.includes(data.meta.packId)){
+          STATE.selectedPackIds.push(data.meta.packId);
+        }
+        added++;
+      } catch(err){ errs.push(file.name + ': ' + err.message); }
+      if (done === arr.length){
+        saveStoredPacks(STATE.packs);
+        if (added) toast(`${added} pack(s) loaded.`);
+        if (errs.length) toast(errs.join(' · '));
+        openPacksModal();
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+}
+
+/* ---------- TOAST ---------- */
+let toastTimer = null;
+function toast(msg){
+  $('#toastMount').innerHTML = `<div class="toast">${escapeHTML(msg)}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> $('#toastMount').innerHTML='', 2600);
+}
+
+/* ---------- AUDIO TOGGLE ---------- */
+function updateAudioToggle(){
+  const muted = Audio_.isMuted();
+  $('#audioIconOn').classList.toggle('hidden', muted);
+  $('#audioIconOff').classList.toggle('hidden', !muted);
+}
+$('#audioToggle').addEventListener('click', () => {
+  Audio_.setMuted(!Audio_.isMuted());
+  updateAudioToggle();
+});
+
+/* ---------- ROUTER ---------- */
+const SCREENS = {
+  'home':       renderHome,
+  'setupSolo':  renderSetupSolo,
+  'setupTeam':  renderSetupTeam,
+  'game':       renderGame,
+  'results':    renderResults,
+};
+function render(){
+  document.onkeydown = null;
+  (SCREENS[STATE.screen] || renderHome)();
+}
+
+/* ---------- INIT ---------- */
+initPacks();
+applyColorScheme(currentSchemeId);
+updateAudioToggle();
+render();
+</script>
+</body>
+</html>
